@@ -108,14 +108,14 @@ export function LeftSidebar({
     <aside className="flex h-full w-full flex-col border-r border-slate-800 bg-slate-950/95">
       {/* Mobile Header with close button */}
       {onCloseMobile && (
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/80 px-3 py-2 lg:hidden">
-          <span className="text-xs font-semibold text-slate-100">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/80 px-3 py-2.5 lg:hidden">
+          <span className="text-sm font-semibold text-slate-100">
             {notebook.name}
           </span>
           <button
             type="button"
             onClick={onCloseMobile}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-white"
             aria-label="Fechar painel"
           >
             <X className="h-4 w-4" />
@@ -201,7 +201,7 @@ export function LeftSidebar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar peça, part number..."
-                  className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2 pl-8 pr-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none lg:py-1.5"
+                  className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2.5 pl-8 pr-7 text-[13px] text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none lg:py-1.5 lg:text-xs"
                 />
                 {searchQuery && (
                   <button
@@ -333,7 +333,7 @@ export function LeftSidebar({
                             <button
                               type="button"
                               onClick={() => onToggleRemoveComponent(comp.id)}
-                              className={`mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors lg:h-7 lg:w-7 ${
+                              className={`mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors lg:h-7 lg:w-7 ${
                                 isRemoved
                                   ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white'
                                   : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300'

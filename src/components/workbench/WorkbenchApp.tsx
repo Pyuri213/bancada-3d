@@ -19,11 +19,13 @@ import {
   loadChecklistProgress,
   loadMeasurementNotes,
   loadRemovedComponents,
+  loadUiPreferences,
   resetCalibrationOverrides,
   resetChecklistProgress,
   resetRemovedComponents,
   saveCalibrationOverrides,
   saveRemovedComponents,
+  saveUiPreferences,
   setMeasurementNote,
   toggleChecklistStep,
 } from '@/lib/storage';
@@ -49,18 +51,18 @@ import { GuidedOverlay } from './GuidedOverlay';
 
 function CanvasLoadingSkeleton() {
   return (
-    <div className="studio-bg-dark flex h-full w-full flex-col items-center justify-center gap-3 text-center">
+    <div className="studio-bg-light flex h-full w-full flex-col items-center justify-center gap-3 text-center">
       <div className="relative h-14 w-14">
-        <div className="absolute inset-0 animate-ping rounded-xl border border-cyan-500/30" />
-        <div className="flex h-full w-full items-center justify-center rounded-xl border border-cyan-500/50 bg-slate-950/90 text-cyan-400">
+        <div className="absolute inset-0 animate-ping rounded-xl border border-cyan-600/30" />
+        <div className="flex h-full w-full items-center justify-center rounded-xl border border-cyan-600/40 bg-white/80 text-cyan-600 shadow-sm">
           <Layers className="h-6 w-6 animate-pulse" />
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold tracking-wide text-slate-200">
+        <p className="text-sm font-semibold tracking-wide text-slate-800">
           Preparando Estúdio 3D...
         </p>
-        <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+        <p className="mt-0.5 font-mono text-xs text-slate-500">
           Carregando materiais e geometria procedural
         </p>
       </div>
@@ -84,7 +86,7 @@ export function WorkbenchApp() {
   );
   const [experienceMode, setExperienceMode] =
     useState<AppExperienceMode>('guided');
-  const [studioTheme, setStudioTheme] = useState<StudioTheme>('dark');
+  const [studioTheme, setStudioTheme] = useState<StudioTheme>('light');
   const [lidAngleDeg, setLidAngleDeg] = useState<number>(0);
   const [fanSpinEnabled, setFanSpinEnabled] = useState<boolean>(true);
   const [explodeFactor, setExplodeFactor] = useState<number>(0);
@@ -161,8 +163,12 @@ export function WorkbenchApp() {
     [activeNotebookId]
   );
 
-  // Hydrate all calibration overrides once on client mount (for full JSON export)
+  // Hydrate UI preferences and all calibration overrides once on client mount
   useEffect(() => {
+    const prefs = loadUiPreferences();
+    setStudioTheme(prefs.studioTheme);
+    setExperienceMode(prefs.experienceMode);
+
     const initial: Record<string, CalibrationOverridesMap> = {};
     for (const nb of notebooks) {
       const saved = loadCalibrationOverrides(nb.id);
@@ -215,6 +221,7 @@ export function WorkbenchApp() {
     (mode: AppExperienceMode) => {
       cancelIntro();
       setExperienceMode(mode);
+      saveUiPreferences({ experienceMode: mode });
       if (mode === 'guided') {
         setCalibrationOpen(false);
         setToolsModalOpen(false);
@@ -417,6 +424,7 @@ export function WorkbenchApp() {
     (componentId: string) => {
       cancelIntro();
       setExperienceMode('technical');
+      saveUiPreferences({ experienceMode: 'technical' });
       setSelectedComponentId(componentId);
       setSelectedTestPointId(null);
       setRightOpen(true);
@@ -520,10 +528,11 @@ export function WorkbenchApp() {
   };
 
   const isGuided = experienceMode === 'guided';
-  const rootBgClass =
-    isGuided && studioTheme === 'light'
+  const rootBgClass = isGuided
+    ? studioTheme === 'light'
       ? 'studio-bg-light text-slate-900'
-      : 'studio-bg-dark text-slate-100';
+      : 'studio-bg-dark text-slate-100'
+    : 'bg-slate-950 text-slate-100';
 
   return (
     <div
@@ -759,7 +768,11 @@ export function WorkbenchApp() {
           onExperienceModeChange={handleExperienceModeChange}
           studioTheme={studioTheme}
           onToggleTheme={() =>
-            setStudioTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+            setStudioTheme((t) => {
+              const next = t === 'dark' ? 'light' : 'dark';
+              saveUiPreferences({ studioTheme: next });
+              return next;
+            })
           }
           lidAngleDeg={lidAngleDeg}
           onLidAngleChange={handleLidAngleChange}
@@ -781,6 +794,7 @@ export function WorkbenchApp() {
           onRestoreAllComponents={handleRestoreAllComponents}
           onResetCamera={handleResetCamera}
           selectedComponent={selectedComponent}
+          onSelectComponent={handleSelectComponent}
           onClearSelection={handleClearSelection}
           onSwitchToTechnicalWithComponent={handleSwitchToTechnicalWithComponent}
         />

@@ -436,7 +436,7 @@ export function ComponentInspectorPanel({
             <button
               type="button"
               onClick={() => onToggleRemoveComponent(selectedComponent.id)}
-              className={`flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition-all ${
+              className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[13px] font-bold transition-all lg:min-h-[40px] lg:text-xs ${
                 isRemoved
                   ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white'
                   : 'border-rose-500/50 bg-rose-500/15 text-rose-200 hover:border-rose-400 hover:bg-rose-500/25 hover:text-white'
@@ -458,7 +458,7 @@ export function ComponentInspectorPanel({
             <button
               type="button"
               onClick={() => onCalibrateComponent(selectedComponent.id)}
-              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/45 bg-amber-500/12 px-2.5 py-2 text-xs font-bold text-amber-200 transition-all hover:border-amber-400 hover:bg-amber-500/25 hover:text-white"
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/45 bg-amber-500/12 px-2.5 py-2 text-[13px] font-bold text-amber-200 transition-all hover:border-amber-400 hover:bg-amber-500/25 hover:text-white lg:min-h-[40px] lg:text-xs"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Calibrar peça

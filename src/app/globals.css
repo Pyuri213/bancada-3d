@@ -154,34 +154,66 @@ body {
   background-size: 28px 28px;
 }
 
-/* Range slider styling for exploded view */
+/* Range slider styling for exploded view & lid controls */
 input[type="range"].bench-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 6px;
   border-radius: 9999px;
   background: #1e293b;
   outline: none;
+  touch-action: pan-x;
+}
+
+.studio-bg-light input[type="range"].bench-slider,
+.glass-surface-light input[type="range"].bench-slider {
+  background: rgba(15, 23, 42, 0.16);
 }
 
 input[type="range"].bench-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
   background: #06b6d4;
-  border: 2px solid #020617;
-  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.5);
+  border: 2.5px solid #020617;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(6, 182, 212, 0.5);
   cursor: pointer;
 }
 
+.studio-bg-light input[type="range"].bench-slider::-webkit-slider-thumb,
+.glass-surface-light input[type="range"].bench-slider::-webkit-slider-thumb {
+  border-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(6, 182, 212, 0.45);
+}
+
 input[type="range"].bench-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
   background: #06b6d4;
-  border: 2px solid #020617;
-  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.5);
+  border: 2.5px solid #020617;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(6, 182, 212, 0.5);
   cursor: pointer;
+}
+
+.studio-bg-light input[type="range"].bench-slider::-moz-range-thumb,
+.glass-surface-light input[type="range"].bench-slider::-moz-range-thumb {
+  border-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(6, 182, 212, 0.45);
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  input[type="range"].bench-slider::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+  }
+
+  input[type="range"].bench-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+  }
 }

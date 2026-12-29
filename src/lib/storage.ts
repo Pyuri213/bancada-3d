@@ -1,9 +1,11 @@
 import type {
+  AppExperienceMode,
   CalibrationOverridesMap,
   ChecklistProgressMap,
   MeasurementNoteEntry,
   MeasurementNotesMap,
   NotebookSavedState,
+  StudioTheme,
 } from '@/types/notebook';
 
 const STORAGE_PREFIX = 'bancada-3d:v1';
@@ -193,4 +195,42 @@ export function resetCalibrationOverrides(notebookId: string): void {
   } catch {
     // Ignore storage errors
   }
+}
+
+export interface UiPreferences {
+  studioTheme: StudioTheme;
+  experienceMode: AppExperienceMode;
+}
+
+const UI_PREFS_KEY = `${STORAGE_PREFIX}:ui-prefs`;
+
+const DEFAULT_UI_PREFERENCES: UiPreferences = {
+  studioTheme: 'light',
+  experienceMode: 'guided',
+};
+
+export function loadUiPreferences(): UiPreferences {
+  const data = safeReadJson<Partial<UiPreferences>>(
+    UI_PREFS_KEY,
+    DEFAULT_UI_PREFERENCES
+  );
+  return {
+    studioTheme:
+      data.studioTheme === 'dark' || data.studioTheme === 'light'
+        ? data.studioTheme
+        : DEFAULT_UI_PREFERENCES.studioTheme,
+    experienceMode:
+      data.experienceMode === 'guided' || data.experienceMode === 'technical'
+        ? data.experienceMode
+        : DEFAULT_UI_PREFERENCES.experienceMode,
+  };
+}
+
+export function saveUiPreferences(prefs: Partial<UiPreferences>): void {
+  const current = loadUiPreferences();
+  const next: UiPreferences = {
+    studioTheme: prefs.studioTheme ?? current.studioTheme,
+    experienceMode: prefs.experienceMode ?? current.experienceMode,
+  };
+  safeWriteJson(UI_PREFS_KEY, next);
 }

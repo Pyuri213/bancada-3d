@@ -303,7 +303,7 @@ export function NotebookCanvas({
   onSelectTestPoint,
   resetSignal,
   experienceMode = 'guided',
-  studioTheme = 'dark',
+  studioTheme = 'light',
   lidAngleDeg = 108,
   fanSpinEnabled = true,
   onUserCameraInteract,
@@ -528,12 +528,12 @@ export function NotebookCanvas({
         <>
           <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1 sm:top-3 sm:left-3 sm:gap-1.5">
             <div
-              className={`inline-flex w-fit items-center gap-1.5 rounded-lg border bg-slate-950/85 px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md sm:gap-2 sm:px-2.5 sm:py-1 sm:text-[11px] ${modeMeta.accentClass}`}
+              className={`inline-flex w-fit items-center gap-1.5 rounded-lg border bg-slate-950/85 px-2.5 py-1 text-xs font-semibold backdrop-blur-md sm:gap-2 sm:text-[13px] ${modeMeta.accentClass}`}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              <span className="h-2 w-2 rounded-full bg-current" />
               {modeMeta.label}
             </div>
-            <div className="hidden flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur-md sm:flex">
+            <div className="hidden flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-xs text-slate-300 backdrop-blur-md sm:flex">
               {modeMeta.legends.map((item) => (
                 <span key={item.label} className="inline-flex items-center gap-1">
                   <span
@@ -546,13 +546,13 @@ export function NotebookCanvas({
             </div>
           </div>
 
-          <div className="pointer-events-none absolute top-3 right-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-md md:flex">
-            <Compass className="h-3 w-3 text-cyan-400/80" />
+          <div className="pointer-events-none absolute top-3 right-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-xs text-slate-400 backdrop-blur-md md:flex">
+            <Compass className="h-3.5 w-3.5 text-cyan-400/80" />
             Arraste: girar · Scroll: zoom · Clique: inspecionar
           </div>
 
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] text-slate-300 backdrop-blur-md sm:bottom-3 sm:left-3 sm:gap-2 sm:px-2.5 sm:py-1">
-            <Box className="h-3 w-3 text-cyan-400" />
+          <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2.5 py-1 font-mono text-xs text-slate-300 backdrop-blur-md sm:bottom-3 sm:left-3 sm:gap-2">
+            <Box className="h-3.5 w-3.5 text-cyan-400" />
             <span>
               {notebook.dimensionsCm.width} × {notebook.dimensionsCm.depth} ×{' '}
               {notebook.dimensionsCm.height} cm
@@ -562,34 +562,34 @@ export function NotebookCanvas({
           </div>
 
           {(selectedTestPoint || selectedComponent) && (
-            <div className="pointer-events-none absolute right-2.5 bottom-2.5 max-w-[55vw] rounded-lg border border-cyan-500/40 bg-slate-950/88 px-2.5 py-1.5 text-right shadow-xl backdrop-blur-md sm:right-3 sm:bottom-3 sm:max-w-xs sm:px-3 sm:py-2">
+            <div className="pointer-events-none absolute right-2.5 bottom-2.5 max-w-[58vw] rounded-lg border border-cyan-500/40 bg-slate-950/88 px-2.5 py-1.5 text-right shadow-xl backdrop-blur-md sm:right-3 sm:bottom-3 sm:max-w-xs sm:px-3 sm:py-2">
               {selectedTestPoint ? (
                 <>
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-xs font-bold text-emerald-300">
                       {selectedTestPoint.id}
                     </span>
-                    <span className="hidden text-[10px] text-slate-400 sm:inline">
+                    <span className="hidden text-xs text-slate-400 sm:inline">
                       {selectedTestPoint.scale}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-100 sm:mt-1 sm:text-xs">
+                  <p className="mt-0.5 truncate text-xs font-semibold text-slate-100 sm:mt-1 sm:text-[13px]">
                     {selectedTestPoint.name}
                   </p>
                 </>
               ) : selectedComponent ? (
                 <>
-                  <div className="flex items-center justify-end gap-1 text-[10px] text-slate-400 sm:gap-1.5">
-                    <Layers className="h-3 w-3 text-cyan-400" />
+                  <div className="flex items-center justify-end gap-1 text-xs text-slate-400 sm:gap-1.5">
+                    <Layers className="h-3.5 w-3.5 text-cyan-400" />
                     <span>
                       C{selectedComponent.layer} ·{' '}
                       {getSubsystemLabel(selectedComponent.subsystem)}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-100 sm:text-xs">
+                  <p className="mt-0.5 truncate text-xs font-semibold text-slate-100 sm:text-[13px]">
                     {selectedComponent.name}
                   </p>
-                  <p className="mt-0.5 hidden text-[10px] text-slate-400 sm:block">
+                  <p className="mt-0.5 hidden text-xs text-slate-400 sm:block">
                     {getLayerName(selectedComponent.layer)} · Risco{' '}
                     <span className="font-semibold text-slate-200">
                       {getRiskLabel(selectedComponent.riskLevel)}
