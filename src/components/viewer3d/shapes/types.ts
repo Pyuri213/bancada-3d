@@ -44,6 +44,10 @@ export interface ShapeProps {
   mainMaterial: React.ReactElement;
   viewMode: ViewMode;
   style: ShapeVisualStyle;
+  fanSpinEnabled?: boolean;
+  experienceMode?: 'guided' | 'technical';
+  studioTheme?: 'dark' | 'light';
+  isDimmed?: boolean;
 }
 
 export function getComponentShapeType(c: NotebookComponent): ResolvedShapeType {

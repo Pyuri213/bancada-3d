@@ -15,7 +15,7 @@ export function HeatpipeShape({ notebookId, size, mainMaterial }: ShapeProps) {
       new THREE.Vector3(w * 0.25, h * 0.32, -d * 0.12),
       new THREE.Vector3(w * 0.42, h * 0.28, -d * 0.28),
     ]);
-    return new THREE.TubeGeometry(curve, 18, Math.max(0.14, h * 0.24), 10, false);
+    return new THREE.TubeGeometry(curve, 18, Math.max(0.14, h * 0.24), 12, false);
   }, [w, h, d]);
 
   useEffect(() => {
@@ -25,7 +25,6 @@ export function HeatpipeShape({ notebookId, size, mainMaterial }: ShapeProps) {
   }, [tubeGeo]);
 
   if (isLenovoChipset) {
-    // Dual copper plate + visible blue thermal pad over GM45/GL40 chipset
     return (
       <group>
         {/* Base copper plate */}
@@ -38,10 +37,10 @@ export function HeatpipeShape({ notebookId, size, mainMaterial }: ShapeProps) {
           <boxGeometry args={[w * 0.72, h * 0.36, d * 0.72]} />
           <meshStandardMaterial color="#0284c7" metalness={0.08} roughness={0.78} />
         </mesh>
-        {/* Upper copper coldplate cap */}
+        {/* Polished upper copper coldplate */}
         <mesh position={[0, h * 0.58, 0]}>
           <boxGeometry args={[w * 0.64, h * 0.2, d * 0.64]} />
-          <meshStandardMaterial color="#ea580c" metalness={0.86} roughness={0.22} />
+          <meshStandardMaterial color="#ea580c" metalness={0.94} roughness={0.16} />
         </mesh>
       </group>
     );
@@ -49,19 +48,16 @@ export function HeatpipeShape({ notebookId, size, mainMaterial }: ShapeProps) {
 
   return (
     <group>
-      {/* Coldplate base */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[w, h * 0.5, d]} />
         {mainMaterial}
       </mesh>
-      {/* Curved copper heatpipe */}
       <mesh geometry={tubeGeo}>
-        <meshStandardMaterial color="#ea580c" metalness={0.88} roughness={0.2} />
+        <meshStandardMaterial color="#ea580c" metalness={0.94} roughness={0.16} />
       </mesh>
-      {/* Fin radiator stack */}
       <mesh position={[w * 0.38, h * 0.28, -d * 0.25]}>
         <boxGeometry args={[w * 0.22, h * 0.68, d * 0.4]} />
-        <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.28} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.86} roughness={0.26} />
       </mesh>
     </group>
   );

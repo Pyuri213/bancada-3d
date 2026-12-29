@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { NotebookModel, TestPoint, ViewMode } from '@/types/notebook';
-import { computeExplodedY } from '@/lib/data';
+import { computeStaggeredExplodedYLocal } from './shapes';
 
 interface TestPointPinsProps {
   notebook: NotebookModel;
@@ -14,6 +14,7 @@ interface TestPointPinsProps {
   selectedComponentId: string | null;
   selectedTestPointId: string | null;
   removedComponentIds?: string[];
+  experienceMode?: 'guided' | 'technical';
   onSelectTestPoint: (id: string | null) => void;
 }
 
@@ -39,14 +40,18 @@ function PinItem({
   const ringRef = useRef<THREE.Mesh>(null);
 
   const initialY = useMemo(
-    () => computeExplodedY(testPoint.position[1], layer, explodeFactor),
+    () => computeStaggeredExplodedYLocal(testPoint.position[1], layer, explodeFactor),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [testPoint.id, layer]
   );
 
   useFrame((state, delta) => {
     if (groupRef.current) {
-      const targetY = computeExplodedY(testPoint.position[1], layer, explodeFactor);
+      const targetY = computeStaggeredExplodedYLocal(
+        testPoint.position[1],
+        layer,
+        explodeFactor
+      );
       const t = Math.min(1, delta * 9);
       groupRef.current.position.y = THREE.MathUtils.lerp(
         groupRef.current.position.y,
@@ -171,6 +176,7 @@ export function TestPointPins({
   selectedComponentId,
   selectedTestPointId,
   removedComponentIds = [],
+  experienceMode = 'guided',
   onSelectTestPoint,
 }: TestPointPinsProps) {
   const removedSet = useMemo(
@@ -186,7 +192,11 @@ export function TestPointPins({
     return map;
   }, [notebook.components]);
 
+  const shouldRenderPins =
+    experienceMode === 'technical' || viewMode === 'testpoints';
+
   const visibleTestPoints = useMemo(() => {
+    if (!shouldRenderPins) return [];
     const installedPoints = notebook.testPoints.filter(
       (tp) => !removedSet.has(tp.componentId)
     );
@@ -196,6 +206,7 @@ export function TestPointPins({
         tp.id === selectedTestPointId || tp.componentId === selectedComponentId
     );
   }, [
+    shouldRenderPins,
     notebook.testPoints,
     removedSet,
     viewMode,

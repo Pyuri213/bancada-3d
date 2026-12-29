@@ -4,6 +4,7 @@ import type {
   CoordinateSystem,
   DimensionSource,
   ExplodePreset,
+  FriendlyComponentGuide,
   LayerIndex,
   NotebookComponent,
   NotebookModel,
@@ -39,6 +40,49 @@ export const EXPLODE_PRESET_VALUES: Record<ExplodePreset, number> = {
 };
 
 export const EXPLODE_STEP_CM = 4.5;
+
+export const STAGGERED_LAYER_RANGES: Record<LayerIndex, [number, number]> = {
+  0: [0.0, 0.3],
+  1: [0.15, 0.55],
+  2: [0.3, 0.75],
+  3: [0.45, 0.9],
+  4: [0.55, 1.0],
+};
+
+function smoothstep01(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
+
+export function computeStaggeredExplodedY(
+  baseY: number,
+  layer: LayerIndex | number,
+  explodeFactor: number
+): number {
+  const clampedLayer = Math.max(0, Math.min(4, Math.round(layer))) as LayerIndex;
+  const [start, end] = STAGGERED_LAYER_RANGES[clampedLayer];
+  const localT = (explodeFactor - start) / (end - start);
+  const eased = smoothstep01(localT);
+  return baseY + clampedLayer * eased * EXPLODE_STEP_CM;
+}
+
+export function getFriendlyFallback(
+  component: NotebookComponent
+): FriendlyComponentGuide {
+  if (component.friendly) return component.friendly;
+  return {
+    whatItDoes:
+      component.notes ||
+      `Componente interno do subsistema ${getSubsystemLabel(component.subsystem)}.`,
+    upgradeText: component.upgradeable
+      ? 'Peça modular: pode ser substituída ou melhorada com o notebook desligado.'
+      : 'Peça estrutural ou fixa: normalmente só se troca em caso de defeito.',
+    careTip:
+      component.riskLevel === 'critical' || component.riskLevel === 'high'
+        ? 'Tenha cuidado extra ao manusear e desligue a energia antes de tocar.'
+        : 'Manuseie com cuidado e guarde os parafusos separados por tamanho.',
+  };
+}
 
 const DIMENSION_SOURCE_LABELS: Record<DimensionSource, string> = {
   standard: 'Padrão Real',

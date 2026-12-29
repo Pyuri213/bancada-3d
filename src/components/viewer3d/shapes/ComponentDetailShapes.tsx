@@ -2,50 +2,56 @@
 
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { createRoundedBoxGeometry } from './geometryHelpers';
 import type { ShapeProps } from './types';
 
 export function BatteryShape({ notebookId, size, mainMaterial, style }: ShapeProps) {
   const [w, h, d] = size;
   const isFlatLiPo = notebookId === 'hp-elitebook-x360-1030-g3' || h <= 0.8;
 
+  const packGeo = useMemo(
+    () => createRoundedBoxGeometry(w, h * 0.88, d, 0.45, Math.min(0.06, h * 0.2)),
+    [w, h, d]
+  );
+
+  useEffect(() => {
+    return () => {
+      packGeo.dispose();
+    };
+  }, [packGeo]);
+
   if (isFlatLiPo) {
-    // Wide thin flat black BM04XL Li-Po pack (HP x360)
     return (
       <group>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[w, h * 0.88, d]} />
+        <mesh geometry={packGeo} castShadow receiveShadow>
           <meshStandardMaterial
             color="#0f172a"
             emissive={style.emissive}
             emissiveIntensity={style.emissiveIntensity}
-            metalness={0.18}
-            roughness={0.62}
+            metalness={0.2}
+            roughness={0.58}
             transparent={style.transparent}
             opacity={style.opacity}
           />
         </mesh>
-        {/* 4 flat pouch dividers */}
         {[-0.25, 0, 0.25].map((ox, i) => (
-          <mesh key={i} position={[w * ox, h * 0.48, 0]}>
+          <mesh key={i} position={[w * ox, h * 0.46, 0]}>
             <boxGeometry args={[0.18, 0.04, d * 0.94]} />
             <meshStandardMaterial color="#334155" />
           </mesh>
         ))}
-        {/* Warning stripe */}
-        <mesh position={[-w * 0.2, h * 0.5, 0]}>
+        <mesh position={[-w * 0.2, h * 0.48, 0]}>
           <boxGeometry args={[w * 0.28, 0.04, d * 0.2]} />
-          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.25} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.22} />
         </mesh>
-        {/* Connector tab pointing toward motherboard */}
         <mesh position={[w * 0.08, 0, -d * 0.52]}>
           <boxGeometry args={[2.6, h * 0.55, 0.7]} />
-          <meshStandardMaterial color="#f59e0b" metalness={0.75} roughness={0.28} />
+          <meshStandardMaterial color="#f59e0b" metalness={0.78} roughness={0.26} />
         </mesh>
       </group>
     );
   }
 
-  // Multi-cell cylindrical Li-Ion pack (Asus, Dell, Lenovo)
   const cellCount = w > 22 ? 4 : 3;
   const cellW = (w * 0.94) / cellCount;
   return (
@@ -69,10 +75,9 @@ export function BatteryShape({ notebookId, size, mainMaterial, style }: ShapePro
           </mesh>
         );
       })}
-      {/* Multi-pin connector tab */}
       <mesh position={[w * 0.16, 0, d * 0.52]}>
         <boxGeometry args={[2.2, h * 0.48, 0.65]} />
-        <meshStandardMaterial color="#f59e0b" metalness={0.75} roughness={0.3} />
+        <meshStandardMaterial color="#f59e0b" metalness={0.78} roughness={0.28} />
       </mesh>
     </group>
   );
@@ -86,25 +91,23 @@ export function Ssd25Shape({ size, mainMaterial, style }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Brushed top label plate */}
       <mesh position={[0, h * 0.52, 0]}>
         <boxGeometry args={[w * 0.74, 0.04, d * 0.68]} />
         <meshStandardMaterial
           color="#e2e8f0"
-          metalness={0.25}
-          roughness={0.55}
+          metalness={0.28}
+          roughness={0.52}
           transparent={style.transparent}
           opacity={style.opacity}
         />
       </mesh>
-      {/* Dual SATA data + power connector tabs */}
       <mesh position={[w * 0.48, -h * 0.1, -d * 0.16]}>
         <boxGeometry args={[0.38, h * 0.4, d * 0.24]} />
         <meshStandardMaterial color="#0f172a" roughness={0.6} />
       </mesh>
       <mesh position={[w * 0.48, -h * 0.1, d * 0.18]}>
         <boxGeometry args={[0.38, h * 0.4, d * 0.18]} />
-        <meshStandardMaterial color="#f59e0b" metalness={0.8} roughness={0.25} />
+        <meshStandardMaterial color="#f59e0b" metalness={0.82} roughness={0.24} />
       </mesh>
     </group>
   );
@@ -118,25 +121,21 @@ export function SsdM2Shape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Gold M-key contact edge */}
       <mesh position={[-w * 0.48, 0, 0]}>
         <boxGeometry args={[0.36, h * 0.96, d * 0.94]} />
         <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.2} />
       </mesh>
-      {/* Controller chip (silver shield) */}
       <mesh position={[-w * 0.2, h * 0.56, 0]}>
         <boxGeometry args={[w * 0.18, 0.12, d * 0.72]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
       </mesh>
-      {/* NAND flash chip */}
       <mesh position={[w * 0.18, h * 0.56, 0]}>
         <boxGeometry args={[w * 0.4, 0.12, d * 0.78]} />
         <meshStandardMaterial color="#090d16" roughness={0.48} />
       </mesh>
-      {/* Standoff screw notch */}
       <mesh position={[w * 0.49, h * 0.1, 0]}>
         <cylinderGeometry args={[0.25, 0.25, h * 1.1, 10]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color="#e2e8f0" metalness={0.92} roughness={0.18} />
       </mesh>
     </group>
   );
@@ -150,12 +149,10 @@ export function OddDriveShape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Optical spindle ring */}
       <mesh position={[0, h * 0.52, 0]}>
         <cylinderGeometry args={[Math.min(w, d) * 0.28, Math.min(w, d) * 0.28, 0.05, 24]} />
         <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.4} />
       </mesh>
-      {/* Front plastic bezel + tiny eject button */}
       <mesh position={[w * 0.49, 0, 0]}>
         <boxGeometry args={[0.3, h * 1.06, d * 0.99]} />
         <meshStandardMaterial color="#0f172a" roughness={0.55} />
@@ -190,17 +187,14 @@ export function DcJackShape({ notebookId, size, mainMaterial }: ShapeProps) {
 
   return (
     <group>
-      {/* Barrel jack housing */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[w * (isDellCable ? 0.8 : 1), h, isDellCable ? 1.8 : d]} />
         {mainMaterial}
       </mesh>
-      {/* Metallic barrel opening */}
       <mesh position={[-w * 0.4, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[h * 0.38, h * 0.38, 0.65, 16]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.18} />
       </mesh>
-      {/* Dell KD4T9 flexible curved cable harness */}
       {isDellCable && (
         <mesh geometry={wireGeo}>
           <meshStandardMaterial color="#ef4444" roughness={0.55} />
@@ -218,11 +212,10 @@ export function UsbCPortShape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Dual oval metallic USB-C Thunderbolt 3 ports */}
       {[-d * 0.26, d * 0.26].map((pz, i) => (
         <mesh key={i} position={[w * 0.42, 0, pz]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[h * 0.38, h * 0.38, 0.55, 14]} />
-          <meshStandardMaterial color="#e2e8f0" metalness={0.92} roughness={0.18} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.94} roughness={0.16} />
         </mesh>
       ))}
     </group>
@@ -237,12 +230,10 @@ export function PowerBoardShape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Micro-tactile power switch */}
       <mesh position={[0, h * 0.65, 0]}>
         <cylinderGeometry args={[0.36, 0.42, Math.max(h, 0.24), 14]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.7} roughness={0.28} />
+        <meshStandardMaterial color="#e2e8f0" metalness={0.75} roughness={0.26} />
       </mesh>
-      {/* Tiny status LED */}
       <mesh position={[Math.min(0.9, w * 0.28), h * 0.65, 0]}>
         <boxGeometry args={[0.25, 0.12, 0.25]} />
         <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={0.85} />
@@ -283,31 +274,70 @@ export function HingeShape({ notebookId, size, mainMaterial }: ShapeProps) {
   );
 }
 
-export function DisplayShape({ size, mainMaterial, viewMode, style }: ShapeProps) {
+export function DisplayShape({
+  notebookId,
+  size,
+  viewMode,
+  style,
+}: ShapeProps) {
   const [w, h, d] = size;
+  const isHP = notebookId === 'hp-elitebook-x360-1030-g3';
+
+  const lidGeo = useMemo(
+    () =>
+      createRoundedBoxGeometry(
+        w,
+        h,
+        d,
+        isHP ? 0.85 : 0.55,
+        Math.min(0.06, d * 0.25)
+      ),
+    [w, h, d, isHP]
+  );
+
+  useEffect(() => {
+    return () => {
+      lidGeo.dispose();
+    };
+  }, [lidGeo]);
+
+  // Note: ExtrudeGeometry rotated in createRoundedBoxGeometry expects (w, h, d) where h is extrusion Y,
+  // so for vertical display bezel we use a crisp rounded slab or standard box oriented along XY.
   return (
     <group>
       {/* Outer lid / bezel frame */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
-        {mainMaterial}
-      </mesh>
-      {/* Slightly recessed glossy screen panel */}
-      <mesh position={[0, -h * 0.015, d * 0.52]}>
-        <planeGeometry args={[w * 0.91, h * 0.87]} />
-        <meshStandardMaterial
-          color="#0c192c"
-          metalness={0.68}
-          roughness={0.14}
-          emissive="#083344"
-          emissiveIntensity={viewMode === 'normal' ? 0.28 : 0.08}
+        <meshPhysicalMaterial
+          color={viewMode === 'normal' ? (isHP ? '#cbd5e1' : '#1e293b') : style.color}
+          emissive={style.emissive}
+          emissiveIntensity={style.emissiveIntensity}
+          metalness={isHP && viewMode === 'normal' ? 0.88 : 0.22}
+          roughness={isHP && viewMode === 'normal' ? 0.22 : 0.5}
+          clearcoat={isHP && viewMode === 'normal' ? 0.4 : 0.1}
           transparent={style.transparent}
-          opacity={style.transparent ? Math.min(0.42, style.opacity + 0.12) : 0.96}
+          opacity={style.opacity}
+          depthWrite={style.depthWrite}
+        />
+      </mesh>
+      {/* Glossy reflective touch glass on HP x360; subtle satin screen on others */}
+      <mesh position={[0, -h * 0.01, d * 0.515]}>
+        <planeGeometry args={[w * 0.92, h * 0.88]} />
+        <meshPhysicalMaterial
+          color="#0a1628"
+          metalness={isHP ? 0.55 : 0.3}
+          roughness={isHP ? 0.06 : 0.24}
+          clearcoat={isHP ? 0.95 : 0.25}
+          clearcoatRoughness={isHP ? 0.05 : 0.3}
+          emissive="#082f49"
+          emissiveIntensity={viewMode === 'normal' ? 0.32 : 0.08}
+          transparent={style.transparent}
+          opacity={style.transparent ? Math.min(0.45, style.opacity + 0.12) : 0.98}
         />
       </mesh>
       {/* Webcam dot */}
-      <mesh position={[0, h * 0.465, d * 0.53]}>
-        <cylinderGeometry args={[0.22, 0.22, 0.05, 12]} />
+      <mesh position={[0, h * 0.468, d * 0.53]}>
+        <cylinderGeometry args={[0.2, 0.2, 0.05, 12]} />
         <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={0.65} />
       </mesh>
     </group>
@@ -322,7 +352,6 @@ export function TouchpadShape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h, d]} />
         {mainMaterial}
       </mesh>
-      {/* Button bar */}
       <mesh position={[0, h * 0.52, d * 0.42]}>
         <boxGeometry args={[w * 0.92, 0.04, d * 0.14]} />
         <meshStandardMaterial color="#0f172a" roughness={0.45} />
@@ -339,12 +368,10 @@ export function CpuChipShape({ size, mainMaterial }: ShapeProps) {
         <boxGeometry args={[w, h * 0.55, d]} />
         {mainMaterial}
       </mesh>
-      {/* Metallic heatspreader */}
       <mesh position={[0, h * 0.42, 0]}>
         <boxGeometry args={[w * 0.72, h * 0.45, d * 0.52]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.18} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.94} roughness={0.16} />
       </mesh>
-      {/* Gold pin-1 triangle marker */}
       <mesh position={[-w * 0.36, h * 0.32, d * 0.36]}>
         <boxGeometry args={[0.35, 0.08, 0.35]} />
         <meshStandardMaterial color="#fbbf24" metalness={0.92} roughness={0.2} />

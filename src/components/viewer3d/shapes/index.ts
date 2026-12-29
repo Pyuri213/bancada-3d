@@ -1,5 +1,6 @@
 export { getComponentShapeType } from './types';
 export type { ResolvedShapeType, ShapeProps, ShapeVisualStyle } from './types';
+export { computeStaggeredExplodedYLocal } from './geometryHelpers';
 export { FanShape } from './FanShape';
 export { HeatpipeShape } from './HeatpipeShape';
 export { MotherboardShape } from './MotherboardShape';

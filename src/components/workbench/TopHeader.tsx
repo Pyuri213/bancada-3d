@@ -16,7 +16,7 @@ import {
   ChevronUp,
   SlidersHorizontal,
 } from 'lucide-react';
-import type { NotebookModel } from '@/types/notebook';
+import type { AppExperienceMode, NotebookModel } from '@/types/notebook';
 
 interface TopHeaderProps {
   notebooks: NotebookModel[];
@@ -26,6 +26,8 @@ interface TopHeaderProps {
   calibrationOpen: boolean;
   onToggleCalibration: () => void;
   calibrationCount: number;
+  experienceMode: AppExperienceMode;
+  onExperienceModeChange: (mode: AppExperienceMode) => void;
 }
 
 export function TopHeader({
@@ -36,6 +38,8 @@ export function TopHeader({
   calibrationOpen,
   onToggleCalibration,
   calibrationCount,
+  experienceMode,
+  onExperienceModeChange,
 }: TopHeaderProps) {
   const [showHistoryPopover, setShowHistoryPopover] = useState(false);
   const [showMobileSpecs, setShowMobileSpecs] = useState(false);
@@ -121,6 +125,36 @@ export function TopHeader({
 
         {/* Actions */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3 lg:gap-2">
+          {/* Guided / Technical Switch */}
+          <div
+            className="hidden items-center rounded-lg border border-slate-800 bg-slate-900/80 p-0.5 sm:flex"
+            role="group"
+            aria-label="Modo de experiência"
+          >
+            <button
+              type="button"
+              onClick={() => onExperienceModeChange('guided')}
+              className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                experienceMode === 'guided'
+                  ? 'bg-slate-100 text-slate-950'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Guiado
+            </button>
+            <button
+              type="button"
+              onClick={() => onExperienceModeChange('technical')}
+              className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                experienceMode === 'technical'
+                  ? 'bg-cyan-500/20 text-cyan-200'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Técnico
+            </button>
+          </div>
+
           {/* Mobile / Tablet compact spec toggle */}
           <button
             type="button"

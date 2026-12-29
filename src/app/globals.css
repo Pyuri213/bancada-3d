@@ -92,6 +92,35 @@ body {
   animation: slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Phase 3 Apple Keynote Studio glassmorphism & backgrounds */
+.glass-surface {
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.glass-surface-light {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+.studio-bg-dark {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(30, 41, 59, 0.42), transparent 72%),
+    #090c12;
+}
+
+.studio-bg-light {
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 38%, rgba(255, 255, 255, 0.92), transparent 70%),
+    #eef2f6;
+}
+
 /* Custom thin dark scrollbars for workbench panels */
 * {
   scrollbar-width: thin;

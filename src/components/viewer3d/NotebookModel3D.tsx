@@ -4,10 +4,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { NotebookComponent, NotebookModel, ViewMode } from '@/types/notebook';
-import { computeExplodedY, getSubsystemColor } from '@/lib/data';
+import { getSubsystemColor } from '@/lib/data';
+import { HybridModelLoader } from './HybridModelLoader';
 import {
   BatteryShape,
   ChassisShape,
+  computeStaggeredExplodedYLocal,
   CpuChipShape,
   DcJackShape,
   DisplayShape,
@@ -37,6 +39,10 @@ interface NotebookModel3DProps {
   selectedComponentId: string | null;
   removedComponentIds?: string[];
   onSelectComponent: (id: string | null) => void;
+  experienceMode?: 'guided' | 'technical';
+  studioTheme?: 'dark' | 'light';
+  lidAngleDeg?: number;
+  fanSpinEnabled?: boolean;
 }
 
 function isOuterShell(c: NotebookComponent): boolean {
@@ -73,14 +79,25 @@ function useBoxEdges(size: [number, number, number]): THREE.EdgesGeometry {
   return geometry;
 }
 
+function darkenAndDesaturate(hex: string, factor: number, darkBg: boolean): string {
+  const c = new THREE.Color(hex);
+  const neutral = new THREE.Color(darkBg ? '#1e293b' : '#94a3b8');
+  c.lerp(neutral, factor);
+  return `#${c.getHexString()}`;
+}
+
 function computeVisualStyle(
   component: NotebookComponent,
   viewMode: ViewMode,
   isSelected: boolean,
-  isHovered: boolean
+  isHovered: boolean,
+  isDimmed: boolean,
+  experienceMode: 'guided' | 'technical',
+  studioTheme: 'dark' | 'light'
 ): ShapeVisualStyle {
   const baseColor = getSubsystemColor(component.subsystem);
   const shell = isOuterShell(component);
+  const darkBg = studioTheme === 'dark';
 
   let color = baseColor;
   let emissive = '#000000';
@@ -90,8 +107,8 @@ function computeVisualStyle(
   let depthWrite = true;
   let metalness = 0.25;
   let roughness = 0.55;
-  let edgeColor = '#94a3b8';
-  let edgeOpacity = 0.42;
+  let edgeColor = darkBg ? '#94a3b8' : '#334155';
+  let edgeOpacity = experienceMode === 'technical' ? 0.42 : 0;
 
   switch (component.subsystem) {
     case 'structure':
@@ -150,18 +167,26 @@ function computeVisualStyle(
       break;
   }
 
+  // Opaque darken + desaturate dimming (no Z-fighting transparent soup on internal parts!)
+  if (isDimmed && viewMode === 'normal') {
+    color = darkenAndDesaturate(color, 0.72, darkBg);
+    emissive = '#000000';
+    emissiveIntensity = 0;
+    edgeOpacity = experienceMode === 'technical' ? 0.16 : 0;
+  }
+
   if (viewMode === 'xray') {
     if (shell || component.subsystem === 'display') {
-      opacity = component.subsystem === 'display' ? 0.22 : 0.16;
+      opacity = component.subsystem === 'display' ? 0.2 : 0.14;
       transparent = true;
       depthWrite = false;
       edgeColor = '#38bdf8';
-      edgeOpacity = 0.35;
+      edgeOpacity = 0.32;
     } else {
       emissive = baseColor;
-      emissiveIntensity = 0.18;
+      emissiveIntensity = 0.16;
       edgeColor = '#e2e8f0';
-      edgeOpacity = 0.75;
+      edgeOpacity = experienceMode === 'technical' ? 0.7 : 0.25;
     }
   } else if (viewMode === 'risk') {
     if (component.riskLevel === 'critical') {
@@ -169,65 +194,62 @@ function computeVisualStyle(
       emissive = '#ef4444';
       emissiveIntensity = 0.7;
       edgeColor = '#fca5a5';
-      edgeOpacity = 0.95;
+      edgeOpacity = 0.92;
     } else if (component.riskLevel === 'high') {
       color = '#c2410c';
       emissive = '#f97316';
       emissiveIntensity = 0.42;
       edgeColor = '#fdba74';
-      edgeOpacity = 0.85;
+      edgeOpacity = 0.82;
     } else if (component.riskLevel === 'medium') {
       color = '#854d0e';
       emissive = '#eab308';
       emissiveIntensity = 0.15;
-      opacity = 0.78;
-      transparent = true;
       edgeColor = '#fde047';
-      edgeOpacity = 0.55;
+      edgeOpacity = 0.5;
     } else {
-      color = '#1e293b';
+      // Low risk kept opaque & darkened (except outer shells) to prevent Z-fighting
+      color = darkenAndDesaturate('#334155', 0.6, darkBg);
+      if (shell) {
+        opacity = 0.28;
+        transparent = true;
+        depthWrite = false;
+      }
+      edgeColor = '#475569';
+      edgeOpacity = 0.28;
+    }
+  } else if (viewMode === 'testpoints') {
+    if (shell) {
       opacity = 0.24;
       transparent = true;
       depthWrite = false;
       edgeColor = '#475569';
-      edgeOpacity = 0.35;
-    }
-  } else if (viewMode === 'testpoints') {
-    if (shell) {
-      opacity = 0.26;
-      transparent = true;
-      depthWrite = false;
-      edgeColor = '#475569';
-      edgeOpacity = 0.28;
+      edgeOpacity = 0.26;
     } else if (component.subsystem === 'display') {
-      opacity = 0.35;
+      opacity = 0.32;
       transparent = true;
       depthWrite = false;
       edgeColor = '#0891b2';
-      edgeOpacity = 0.3;
+      edgeOpacity = 0.28;
     } else {
-      opacity = 0.92;
-      edgeOpacity = 0.55;
+      edgeOpacity = 0.52;
     }
   }
 
   if (isHovered && !isSelected) {
     emissive = '#38bdf8';
-    emissiveIntensity = Math.max(emissiveIntensity, 0.28);
+    emissiveIntensity = Math.max(emissiveIntensity, 0.26);
     edgeColor = '#7dd3fc';
-    edgeOpacity = 0.95;
-    if (transparent && viewMode !== 'xray') {
-      opacity = Math.min(1, opacity + 0.18);
-    }
+    edgeOpacity = 0.85;
   }
 
   if (isSelected) {
     emissive = '#06b6d4';
-    emissiveIntensity = Math.max(emissiveIntensity, 0.45);
+    emissiveIntensity = Math.max(emissiveIntensity, 0.42);
     edgeColor = '#22d3ee';
     edgeOpacity = 1;
     if (transparent) {
-      opacity = Math.min(1, Math.max(opacity, 0.52));
+      opacity = Math.min(1, Math.max(opacity, 0.6));
     }
   }
 
@@ -336,7 +358,12 @@ interface ComponentNodeProps {
   explodeFactor: number;
   viewMode: ViewMode;
   isSelected: boolean;
+  isDimmed: boolean;
   isRemoved: boolean;
+  experienceMode: 'guided' | 'technical';
+  studioTheme: 'dark' | 'light';
+  fanSpinEnabled: boolean;
+  isArticulatedLidChild?: boolean;
   onSelect: (id: string) => void;
 }
 
@@ -346,30 +373,45 @@ function ComponentNode({
   explodeFactor,
   viewMode,
   isSelected,
+  isDimmed,
   isRemoved,
+  experienceMode,
+  studioTheme,
+  fanSpinEnabled,
+  isArticulatedLidChild = false,
   onSelect,
 }: ComponentNodeProps) {
   const groupRef = useRef<THREE.Group>(null);
   const pulseMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const removalProgressRef = useRef(isRemoved ? 1 : 0);
   const currentExplodedYRef = useRef(
-    computeExplodedY(component.position[1], component.layer, explodeFactor)
+    computeStaggeredExplodedYLocal(component.position[1], component.layer, explodeFactor)
   );
   const [hovered, setHovered] = useState(false);
 
   const shapeType = useMemo(() => getComponentShapeType(component), [component]);
   const edgeGeo = useBoxEdges(component.size);
   const initialY = useMemo(
-    () => computeExplodedY(component.position[1], component.layer, explodeFactor),
+    () =>
+      isArticulatedLidChild
+        ? 0
+        : computeStaggeredExplodedYLocal(
+            component.position[1],
+            component.layer,
+            explodeFactor
+          ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [component.id]
+    [component.id, isArticulatedLidChild]
   );
 
   const style = computeVisualStyle(
     component,
     viewMode,
     isSelected,
-    hovered && !isRemoved
+    hovered && !isRemoved,
+    isDimmed,
+    experienceMode,
+    studioTheme
   );
 
   useEffect(() => {
@@ -390,18 +432,6 @@ function ComponentNode({
   useFrame((state, delta) => {
     const group = groupRef.current;
     if (group) {
-      const targetExplodedY = computeExplodedY(
-        component.position[1],
-        component.layer,
-        explodeFactor
-      );
-      const explodeT = Math.min(1, delta * 9);
-      currentExplodedYRef.current = THREE.MathUtils.lerp(
-        currentExplodedYRef.current,
-        targetExplodedY,
-        explodeT
-      );
-
       const targetRemoval = isRemoved ? 1 : 0;
       const prevRemoval = removalProgressRef.current;
       const removeT = Math.min(1, delta * 5.5);
@@ -411,31 +441,51 @@ function ComponentNode({
           : THREE.MathUtils.lerp(prevRemoval, targetRemoval, removeT);
       removalProgressRef.current = nextRemoval;
 
-      let offsetX = 0;
-      let offsetY = 0;
-      let rotX = 0;
-      let rotZ = 0;
-
-      if (component.layer === 0) {
-        offsetY = -9.5 * nextRemoval;
-        rotX = 0.08 * nextRemoval;
-      } else if (shapeType === 'odd_drive') {
-        const dir = component.position[0] >= 0 ? 1 : -1;
-        offsetX = dir * 16 * nextRemoval;
-        offsetY = 0.8 * nextRemoval;
-        rotZ = -dir * 0.06 * nextRemoval;
+      if (isArticulatedLidChild) {
+        // Inside lid pivot: hinge stays at origin, display extends along +Z from hinge when closed
+        const [, h] = component.size;
+        const offsetY = 10 * nextRemoval;
+        group.position.set(0, offsetY, h / 2);
+        group.rotation.set(Math.PI / 2, 0, 0);
       } else {
-        offsetY = 10.5 * nextRemoval;
-        rotZ = 0.12 * nextRemoval;
-        rotX = -0.06 * nextRemoval;
-      }
+        const targetExplodedY = computeStaggeredExplodedYLocal(
+          component.position[1],
+          component.layer,
+          explodeFactor
+        );
+        const explodeT = Math.min(1, delta * 9);
+        currentExplodedYRef.current = THREE.MathUtils.lerp(
+          currentExplodedYRef.current,
+          targetExplodedY,
+          explodeT
+        );
 
-      group.position.set(
-        component.position[0] + offsetX,
-        currentExplodedYRef.current + offsetY,
-        component.position[2]
-      );
-      group.rotation.set(rotX, 0, rotZ);
+        let offsetX = 0;
+        let offsetY = 0;
+        let rotX = 0;
+        let rotZ = 0;
+
+        if (component.layer === 0) {
+          offsetY = -9.5 * nextRemoval;
+          rotX = 0.08 * nextRemoval;
+        } else if (shapeType === 'odd_drive') {
+          const dir = component.position[0] >= 0 ? 1 : -1;
+          offsetX = dir * 16 * nextRemoval;
+          offsetY = 0.8 * nextRemoval;
+          rotZ = -dir * 0.06 * nextRemoval;
+        } else {
+          offsetY = 10.5 * nextRemoval;
+          rotZ = 0.12 * nextRemoval;
+          rotX = -0.06 * nextRemoval;
+        }
+
+        group.position.set(
+          component.position[0] + offsetX,
+          currentExplodedYRef.current + offsetY,
+          component.position[2]
+        );
+        group.rotation.set(rotX, 0, rotZ);
+      }
 
       const isVisible = nextRemoval < 0.99;
       group.visible = isVisible;
@@ -500,33 +550,52 @@ function ComponentNode({
     />
   );
 
+  const proceduralContent = renderComponentShape(shapeType, {
+    component,
+    notebookId,
+    size: component.size,
+    mainMaterial,
+    viewMode,
+    style,
+    fanSpinEnabled,
+    experienceMode,
+    studioTheme,
+    isDimmed,
+  });
+
+  const modelUrl = (component as { modelUrl?: string }).modelUrl;
+
   return (
     <group
       ref={groupRef}
       name={component.id}
-      position={[component.position[0], initialY, component.position[2]]}
+      position={
+        isArticulatedLidChild
+          ? [0, 0, component.size[1] / 2]
+          : [component.position[0], initialY, component.position[2]]
+      }
+      rotation={isArticulatedLidChild ? [Math.PI / 2, 0, 0] : [0, 0, 0]}
       onPointerOver={handlePointerOver}
       onPointerOut={handlePointerOut}
       onClick={handleClick}
     >
-      {renderComponentShape(shapeType, {
-        component,
-        notebookId,
-        size: component.size,
-        mainMaterial,
-        viewMode,
-        style,
-      })}
+      <HybridModelLoader
+        modelUrl={modelUrl}
+        targetSize={component.size}
+        fallback={proceduralContent}
+      />
 
-      {/* Crisp CAD / Blueprint wireframe overlay */}
-      <lineSegments geometry={edgeGeo} renderOrder={2}>
-        <lineBasicMaterial
-          color={style.edgeColor}
-          transparent
-          opacity={style.edgeOpacity}
-          depthWrite={false}
-        />
-      </lineSegments>
+      {/* Crisp CAD edges: prominent in technical mode, subtle hover/selection only in guided mode */}
+      {style.edgeOpacity > 0.01 && (
+        <lineSegments geometry={edgeGeo} renderOrder={2}>
+          <lineBasicMaterial
+            color={style.edgeColor}
+            transparent
+            opacity={style.edgeOpacity}
+            depthWrite={false}
+          />
+        </lineSegments>
+      )}
     </group>
   );
 }
@@ -538,26 +607,134 @@ export function NotebookModel3D({
   selectedComponentId,
   removedComponentIds = [],
   onSelectComponent,
+  experienceMode = 'guided',
+  studioTheme = 'dark',
+  lidAngleDeg = 108,
+  fanSpinEnabled = true,
 }: NotebookModel3DProps) {
+  const lidPivotRef = useRef<THREE.Group>(null);
+  const currentAngleRef = useRef(lidAngleDeg);
+  const currentHingeYRef = useRef(
+    computeStaggeredExplodedYLocal(
+      notebook.dimensionsCm.height * 0.96,
+      4,
+      explodeFactor
+    )
+  );
+
   const removedSet = useMemo(
     () => new Set(removedComponentIds),
     [removedComponentIds]
   );
 
+  const { baseComponents, displayComponents } = useMemo(() => {
+    const base: NotebookComponent[] = [];
+    const display: NotebookComponent[] = [];
+    for (const c of notebook.components) {
+      if (getComponentShapeType(c) === 'display' && c.layer === 4) {
+        display.push(c);
+      } else {
+        base.push(c);
+      }
+    }
+    return { baseComponents: base, displayComponents: display };
+  }, [notebook.components]);
+
+  const hingeZ = -notebook.dimensionsCm.depth / 2 + 0.55;
+  const hingeBaseY = notebook.dimensionsCm.height * 0.96;
+
+  useFrame((_, delta) => {
+    const pivot = lidPivotRef.current;
+    if (!pivot) return;
+
+    const targetAngle = Math.max(
+      0,
+      Math.min(notebook.hingeMaxAngleDeg ?? 135, lidAngleDeg)
+    );
+    const tAngle = Math.min(1, delta * 8);
+    currentAngleRef.current = THREE.MathUtils.lerp(
+      currentAngleRef.current,
+      targetAngle,
+      tAngle
+    );
+
+    const targetHingeY = computeStaggeredExplodedYLocal(
+      hingeBaseY,
+      4,
+      explodeFactor
+    );
+    const tY = Math.min(1, delta * 9);
+    currentHingeYRef.current = THREE.MathUtils.lerp(
+      currentHingeYRef.current,
+      targetHingeY,
+      tY
+    );
+
+    // Slight downward shift past 180 deg so 360 deg tablet fold clears the chassis cleanly
+    const tabletDrop =
+      currentAngleRef.current > 180
+        ? -Math.sin(
+            THREE.MathUtils.degToRad((currentAngleRef.current - 180) * 0.5)
+          ) *
+          (notebook.dimensionsCm.height * 0.9)
+        : 0;
+
+    pivot.position.set(0, currentHingeYRef.current + tabletDrop, hingeZ);
+    pivot.rotation.x = -THREE.MathUtils.degToRad(currentAngleRef.current);
+  });
+
+  const hasSelection = Boolean(selectedComponentId);
+
   return (
     <group name={`notebook-${notebook.id}`}>
-      {notebook.components.map((component) => (
-        <ComponentNode
-          key={component.id}
-          notebookId={notebook.id}
-          component={component}
-          explodeFactor={explodeFactor}
-          viewMode={viewMode}
-          isSelected={selectedComponentId === component.id}
-          isRemoved={removedSet.has(component.id)}
-          onSelect={onSelectComponent}
-        />
-      ))}
+      {baseComponents.map((component) => {
+        const isSelected = selectedComponentId === component.id;
+        return (
+          <ComponentNode
+            key={component.id}
+            notebookId={notebook.id}
+            component={component}
+            explodeFactor={explodeFactor}
+            viewMode={viewMode}
+            isSelected={isSelected}
+            isDimmed={hasSelection && !isSelected}
+            isRemoved={removedSet.has(component.id)}
+            experienceMode={experienceMode}
+            studioTheme={studioTheme}
+            fanSpinEnabled={fanSpinEnabled}
+            onSelect={onSelectComponent}
+          />
+        );
+      })}
+
+      {/* Articulated Lid Pivot (0° closed flat, 108° open, 135° wide, 360° HP tablet fold) */}
+      <group
+        ref={lidPivotRef}
+        name={`lid-pivot-${notebook.id}`}
+        position={[0, currentHingeYRef.current, hingeZ]}
+        rotation={[-THREE.MathUtils.degToRad(lidAngleDeg), 0, 0]}
+      >
+        {displayComponents.map((component) => {
+          const isSelected = selectedComponentId === component.id;
+          return (
+            <ComponentNode
+              key={component.id}
+              notebookId={notebook.id}
+              component={component}
+              explodeFactor={explodeFactor}
+              viewMode={viewMode}
+              isSelected={isSelected}
+              isDimmed={hasSelection && !isSelected}
+              isRemoved={removedSet.has(component.id)}
+              experienceMode={experienceMode}
+              studioTheme={studioTheme}
+              fanSpinEnabled={fanSpinEnabled}
+              isArticulatedLidChild
+              onSelect={onSelectComponent}
+            />
+          );
+        })}
+      </group>
     </group>
   );
 }

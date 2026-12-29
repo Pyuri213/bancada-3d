@@ -387,6 +387,16 @@ export function ComponentInspectorPanel({
               >
                 {getRiskLabel(selectedComponent.riskLevel)}
               </span>
+              {selectedComponent.modelUrl && (
+                <span className="rounded border border-violet-500/40 bg-violet-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-violet-300">
+                  GLB
+                </span>
+              )}
+              {selectedComponent.textureUrl && (
+                <span className="rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-300">
+                  TEX
+                </span>
+              )}
             </div>
             <h2 className="mt-1.5 text-sm font-semibold leading-snug text-slate-100">
               {selectedComponent.name}

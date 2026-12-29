@@ -20,6 +20,18 @@ export type DimensionSource =
   | 'estimated_from_chassis'
   | 'verified_listing';
 
+export type AppExperienceMode = 'guided' | 'technical';
+
+export type StudioTheme = 'dark' | 'light';
+
+export type ChassisFinish = 'aluminum_cnc' | 'matte_plastic' | 'classic_thick';
+
+export interface FriendlyComponentGuide {
+  whatItDoes: string;
+  upgradeText: string;
+  careTip: string;
+}
+
 export type ShapeType =
   | 'chassis'
   | 'motherboard'
@@ -116,6 +128,9 @@ export interface NotebookComponent {
   shapeType?: ShapeType;
   dimensionSource?: DimensionSource;
   sourceNote?: string;
+  friendly?: FriendlyComponentGuide;
+  textureUrl?: string;
+  modelUrl?: string;
 }
 
 export interface TestPoint {
@@ -156,6 +171,10 @@ export interface NotebookModel {
   disassemblyChecklist: DisassemblyStep[];
   diagnosticTrees: DiagnosticTree[];
   videoReferences?: VideoReference[];
+  hingeMaxAngleDeg?: number;
+  hasTouchGlass?: boolean;
+  chassisFinish?: ChassisFinish;
+  serviceManualUrl?: string;
 }
 
 export interface NotebooksDataset {
