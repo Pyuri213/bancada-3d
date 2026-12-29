@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getScrewNumberTexture } from '../textures/asusLabels';
 import { createSpiralBlowerGeometry } from './geometryHelpers';
 import type { ShapeProps } from './types';
 
@@ -70,6 +71,7 @@ export function FanShape({
 }: ShapeProps) {
   const [w, h, d] = size;
   const isDual = notebookId === 'hp-elitebook-x360-1030-g3' || w > d * 2.1;
+  const isAsus = notebookId === 'asus-x550l';
 
   const singleRadius = Math.min(w, d) * 0.39;
   const spiralGeo = useMemo(
@@ -77,11 +79,48 @@ export function FanShape({
     [singleRadius, h]
   );
 
+  // Asus X550L exclusive 4-wire fan harness & continuous copper heatpipe
+  const asusWireGeos = useMemo(() => {
+    if (!isAsus) return [];
+    const colors = ['#111827', '#ef4444', '#eab308', '#3b82f6'];
+    return colors.map((color, idx) => {
+      const zOff = (idx - 1.5) * 0.11;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(w * 0.12, h * 0.08, d * 0.25 + zOff),
+        new THREE.Vector3(w * 0.26, h * 0.16, d * 0.38 + zOff),
+        new THREE.Vector3(w * 0.36, h * 0.05, d * 0.44 + zOff),
+        new THREE.Vector3(w * 0.45, -h * 0.08, d * 0.48 + zOff),
+      ]);
+      return {
+        color,
+        geo: new THREE.TubeGeometry(curve, 14, 0.055, 6, false),
+      };
+    });
+  }, [isAsus, w, h, d]);
+
+  const asusHeatpipeGeo = useMemo(() => {
+    if (!isAsus) return null;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-w * 0.4, h * 0.26, -d * 0.22),
+      new THREE.Vector3(-w * 0.12, h * 0.32, -d * 0.28),
+      new THREE.Vector3(w * 0.25, h * 0.36, -d * 0.14),
+      new THREE.Vector3(w * 0.56, h * 0.28, d * 0.12),
+    ]);
+    return new THREE.TubeGeometry(curve, 20, Math.max(0.16, h * 0.18), 10, false);
+  }, [isAsus, w, h, d]);
+
+  const screwTexs = useMemo(() => {
+    if (!isAsus) return [];
+    return ([1, 2, 3, 4] as const).map((n) => getScrewNumberTexture(n));
+  }, [isAsus]);
+
   useEffect(() => {
     return () => {
       spiralGeo.dispose();
+      for (const item of asusWireGeos) item.geo.dispose();
+      asusHeatpipeGeo?.dispose();
     };
-  }, [spiralGeo]);
+  }, [spiralGeo, asusWireGeos, asusHeatpipeGeo]);
 
   if (isDual) {
     const fanR = Math.min(d * 0.42, w * 0.15);
@@ -192,6 +231,46 @@ export function FanShape({
           <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
         </mesh>
       ))}
+
+      {/* Asus X550L exclusive: continuous copper heatpipe, 4-wire harness & 1–4 numbered heatsink screws */}
+      {isAsus && (
+        <group>
+          {asusHeatpipeGeo && (
+            <mesh geometry={asusHeatpipeGeo}>
+              <meshStandardMaterial color="#ea580c" metalness={0.94} roughness={0.16} />
+            </mesh>
+          )}
+          {/* 4-wire fan cable harness (black GND, red VCC, yellow tach, blue PWM) */}
+          {asusWireGeos.map((wItem, i) => (
+            <mesh key={i} geometry={wItem.geo}>
+              <meshStandardMaterial color={wItem.color} roughness={0.5} />
+            </mesh>
+          ))}
+          {/* CPU heatsink retention bracket + stamped screws 1, 2, 3, 4 */}
+          <group position={[w * 0.56, h * 0.18, d * 0.14]}>
+            <mesh>
+              <boxGeometry args={[2.6, h * 0.18, 2.6]} />
+              <meshStandardMaterial color="#64748b" metalness={0.82} roughness={0.3} />
+            </mesh>
+            {[
+              [-1.0, -1.0],
+              [1.0, -1.0],
+              [-1.0, 1.0],
+              [1.0, 1.0],
+            ].map(([sx, sz], i) => (
+              <mesh key={i} position={[sx, h * 0.16, sz]}>
+                <cylinderGeometry args={[0.34, 0.34, h * 0.2, 14]} />
+                <meshStandardMaterial
+                  map={screwTexs[i] ?? null}
+                  color={screwTexs[i] ? '#ffffff' : '#cbd5e1'}
+                  metalness={0.65}
+                  roughness={0.3}
+                />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      )}
     </group>
   );
 }

@@ -2,12 +2,27 @@
 
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import {
+  getAsusBatteryLabelTexture,
+  getAsusSsdLabelTexture,
+} from '../textures/asusLabels';
 import { createRoundedBoxGeometry } from './geometryHelpers';
 import type { ShapeProps } from './types';
 
-export function BatteryShape({ notebookId, size, mainMaterial, style }: ShapeProps) {
+export function BatteryShape({
+  notebookId,
+  size,
+  mainMaterial,
+  viewMode,
+  style,
+}: ShapeProps) {
   const [w, h, d] = size;
   const isFlatLiPo = notebookId === 'hp-elitebook-x360-1030-g3' || h <= 0.8;
+  const isAsus = notebookId === 'asus-x550l';
+  const asusBatLabel = useMemo(
+    () => (isAsus && viewMode === 'normal' ? getAsusBatteryLabelTexture() : null),
+    [isAsus, viewMode]
+  );
 
   const packGeo = useMemo(
     () => createRoundedBoxGeometry(w, h * 0.88, d, 0.45, Math.min(0.06, h * 0.2)),
@@ -79,12 +94,39 @@ export function BatteryShape({ notebookId, size, mainMaterial, style }: ShapePro
         <boxGeometry args={[2.2, h * 0.48, 0.65]} />
         <meshStandardMaterial color="#f59e0b" metalness={0.78} roughness={0.28} />
       </mesh>
+      {/* Asus X550L A41-X550A top label + connector teeth */}
+      {isAsus && (
+        <>
+          <mesh position={[0, h * 0.44, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[w * 0.88, d * 0.72]} />
+            <meshStandardMaterial
+              map={asusBatLabel}
+              color={asusBatLabel ? '#ffffff' : '#0f172a'}
+              roughness={0.55}
+              transparent={style.transparent}
+              opacity={style.opacity}
+            />
+          </mesh>
+          {[-0.6, -0.2, 0.2, 0.6].map((tx, i) => (
+            <mesh key={i} position={[w * 0.16 + tx, -0.02, d * 0.58]}>
+              <boxGeometry args={[0.14, h * 0.3, 0.28]} />
+              <meshStandardMaterial color="#fbbf24" metalness={0.92} roughness={0.2} />
+            </mesh>
+          ))}
+        </>
+      )}
     </group>
   );
 }
 
-export function Ssd25Shape({ size, mainMaterial, style }: ShapeProps) {
+export function Ssd25Shape({ notebookId, size, mainMaterial, viewMode, style }: ShapeProps) {
   const [w, h, d] = size;
+  const isAsus = notebookId === 'asus-x550l';
+  const asusSsdLabel = useMemo(
+    () => (isAsus && viewMode === 'normal' ? getAsusSsdLabelTexture() : null),
+    [isAsus, viewMode]
+  );
+
   return (
     <group>
       <mesh castShadow receiveShadow>
@@ -92,11 +134,12 @@ export function Ssd25Shape({ size, mainMaterial, style }: ShapeProps) {
         {mainMaterial}
       </mesh>
       <mesh position={[0, h * 0.52, 0]}>
-        <boxGeometry args={[w * 0.74, 0.04, d * 0.68]} />
+        <boxGeometry args={[w * (isAsus ? 0.86 : 0.74), 0.04, d * (isAsus ? 0.82 : 0.68)]} />
         <meshStandardMaterial
-          color="#e2e8f0"
-          metalness={0.28}
-          roughness={0.52}
+          map={asusSsdLabel}
+          color={asusSsdLabel ? '#ffffff' : '#e2e8f0'}
+          metalness={asusSsdLabel ? 0.15 : 0.28}
+          roughness={asusSsdLabel ? 0.48 : 0.52}
           transparent={style.transparent}
           opacity={style.opacity}
         />

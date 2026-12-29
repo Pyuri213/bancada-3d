@@ -83,13 +83,19 @@ export function createNotchedPcbGeometry(
   const shape = new THREE.Shape();
 
   if (notebookId === 'asus-x550l') {
-    // Cutout for DVD/HDD corner on front-right
-    shape.moveTo(-hw, -hd);
-    shape.lineTo(hw, -hd);
-    shape.lineTo(hw, hd * 0.25);
-    shape.lineTo(hw * 0.42, hd * 0.25);
-    shape.lineTo(hw * 0.42, hd);
-    shape.lineTo(-hw, hd);
+    // Pronounced L-shape cutout clearing battery bay (-Z), cooler corner (-X/-Z), SATA bay (-X/+Z), and ODD bay (+X)
+    shape.moveTo(-hw * 0.94, -hd * 0.92);
+    shape.lineTo(hw, -hd * 0.92);
+    shape.lineTo(hw, -hd * 0.28);
+    shape.lineTo(hw * 0.56, -hd * 0.28);
+    shape.lineTo(hw * 0.56, hd * 0.12);
+    shape.lineTo(hw * 0.28, hd * 0.12);
+    shape.lineTo(hw * 0.28, hd);
+    shape.lineTo(-hw * 0.38, hd);
+    shape.lineTo(-hw * 0.38, hd * 0.56);
+    shape.lineTo(-hw, hd * 0.56);
+    shape.lineTo(-hw, -hd * 0.42);
+    shape.lineTo(-hw * 0.94, -hd * 0.42);
     shape.closePath();
   } else if (notebookId === 'dell-inspiron-5558') {
     // Rear-left slight step for DC/hinge + front-right notch

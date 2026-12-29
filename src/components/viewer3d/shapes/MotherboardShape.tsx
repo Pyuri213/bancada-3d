@@ -142,25 +142,144 @@ export function MotherboardShape({
         <meshStandardMaterial color="#cbd5e1" metalness={0.94} roughness={0.14} />
       </mesh>
 
-      {/* Asus X550L: 4 soldered DRAM chips + 1 open SO-DIMM slot */}
+      {/* Asus X550L: exact left-side I/O order, SD slot, soldered DRAM, retention latches, BIOS SPI, CMOS, LIF & fan headers */}
       {isAsus && (
         <group>
+          {/* 4 soldered black DRAM chips */}
           {[-0.22, -0.14, -0.06, 0.02].map((ox, i) => (
             <mesh key={i} position={[w * ox, h * 0.95, d * 0.16]}>
               <boxGeometry args={[1.1, h * 0.75, 1.35]} />
               <meshStandardMaterial color="#090d16" roughness={0.55} />
             </mesh>
           ))}
-          <mesh position={[w * 0.18, h * 0.88, d * 0.2]}>
-            <boxGeometry args={[6.2, h * 1.1, 1.1]} />
-            <meshStandardMaterial color="#334155" metalness={0.35} roughness={0.5} />
-          </mesh>
-          {[-0.26, -0.06, 0.14, 0.3].map((oz, i) => (
-            <mesh key={i} position={[-w * 0.47, h * 1.3, d * oz]}>
-              <boxGeometry args={[1.1, h * 2.2, i === 2 ? 2.1 : 1.5]} />
-              <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.25} />
+          {/* 1 open SO-DIMM slot + silver metal side retention latches */}
+          <group position={[w * 0.18, h * 0.88, d * 0.2]}>
+            <mesh>
+              <boxGeometry args={[6.2, h * 1.1, 1.1]} />
+              <meshStandardMaterial color="#334155" metalness={0.35} roughness={0.5} />
+            </mesh>
+            {[-3.22, 3.22].map((lx, i) => (
+              <mesh key={i} position={[lx, h * 0.2, 0.8]}>
+                <boxGeometry args={[0.22, h * 1.25, 2.2]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.92} roughness={0.18} />
+              </mesh>
+            ))}
+          </group>
+
+          {/* VRM inductors & solid capacitors */}
+          {[-0.26, -0.19, -0.12].map((ox, i) => (
+            <mesh key={`vrm-${i}`} position={[w * ox, h * 1.05, -d * 0.26]}>
+              <boxGeometry args={[0.95, h * 1.45, 0.95]} />
+              <meshStandardMaterial color="#475569" metalness={0.62} roughness={0.34} />
             </mesh>
           ))}
+          {[-0.28, -0.21, -0.14, -0.07].map((ox, i) => (
+            <mesh key={`cap-${i}`} position={[w * ox, h * 0.95, -d * 0.18]}>
+              <cylinderGeometry args={[0.24, 0.24, h * 1.3, 10]} />
+              <meshStandardMaterial color="#d97706" metalness={0.85} roughness={0.22} />
+            </mesh>
+          ))}
+
+          {/* BIOS SPI SOIC-8 chip */}
+          <mesh position={[w * 0.04, h * 0.88, -d * 0.28]}>
+            <boxGeometry args={[0.68, h * 0.72, 0.56]} />
+            <meshStandardMaterial color="#090d16" roughness={0.48} />
+          </mesh>
+
+          {/* CR2032 CMOS coin battery holder */}
+          <group position={[w * 0.3, h * 0.92, -d * 0.12]}>
+            <mesh>
+              <cylinderGeometry args={[1.05, 1.05, h * 0.9, 18]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.65} />
+            </mesh>
+            <mesh position={[0, h * 0.28, 0]}>
+              <cylinderGeometry args={[0.92, 0.92, h * 0.5, 18]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.94} roughness={0.16} />
+            </mesh>
+          </group>
+
+          {/* White 6-pin LIF Power button connector */}
+          <mesh position={[-w * 0.32, h * 0.95, -d * 0.36]}>
+            <boxGeometry args={[1.35, h * 1.2, 0.65]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.45} />
+          </mesh>
+
+          {/* White 4-pin Fan header */}
+          <mesh position={[-w * 0.18, h * 0.95, -d * 0.42]}>
+            <boxGeometry args={[1.1, h * 1.25, 0.7]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.45} />
+          </mesh>
+
+          {/* Left-side I/O ports exact order (-Z rear -> +Z front):
+              1. DC Jack barrel (rear-left)
+              2. Exhaust vent gap (aligned to cooler fin stack)
+              3. VGA (D-Sub) - blue bezel + metal shell
+              4. RJ45 (Ethernet) - taller silver shielded port
+              5. HDMI - chamfered silver port
+              6. USB 3.0 - silver shell + blue tongue
+              7. USB 2.0 - silver shell + black tongue
+              8. Audio 3.5 mm combo jack */}
+          <group position={[-w * 0.48, h * 1.2, 0]}>
+            {/* 1. DC Jack barrel (rear-left) */}
+            <mesh position={[0, 0, -d * 0.43]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.42, 0.42, 1.15, 14]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.22} />
+            </mesh>
+            {/* 3. VGA (D-Sub) - blue recessed bezel */}
+            <group position={[0, h * 0.2, -d * 0.04]}>
+              <mesh>
+                <boxGeometry args={[1.15, h * 2.2, 2.7]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.86} roughness={0.24} />
+              </mesh>
+              <mesh position={[-0.56, 0, 0]}>
+                <boxGeometry args={[0.14, h * 1.65, 2.25]} />
+                <meshStandardMaterial color="#2563eb" roughness={0.45} />
+              </mesh>
+            </group>
+            {/* 4. RJ45 (Ethernet) - taller silver shielded port */}
+            <mesh position={[0, h * 0.6, d * 0.12]}>
+              <boxGeometry args={[1.25, h * 3.1, 1.65]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
+            </mesh>
+            {/* 5. HDMI - slim silver port */}
+            <mesh position={[0, -h * 0.05, d * 0.23]}>
+              <boxGeometry args={[1.05, h * 1.5, 1.45]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+            </mesh>
+            {/* 6. USB 3.0 - silver shell + blue tongue */}
+            <group position={[0, h * 0.1, d * 0.34]}>
+              <mesh>
+                <boxGeometry args={[1.15, h * 1.9, 1.45]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
+              </mesh>
+              <mesh position={[-0.55, 0.04, 0]}>
+                <boxGeometry args={[0.16, h * 0.65, 1.1]} />
+                <meshStandardMaterial color="#0284c7" roughness={0.4} />
+              </mesh>
+            </group>
+            {/* 7. USB 2.0 - silver shell + black tongue */}
+            <group position={[0, h * 0.1, d * 0.44]}>
+              <mesh>
+                <boxGeometry args={[1.15, h * 1.9, 1.45]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
+              </mesh>
+              <mesh position={[-0.55, 0.04, 0]}>
+                <boxGeometry args={[0.16, h * 0.65, 1.1]} />
+                <meshStandardMaterial color="#090d16" roughness={0.55} />
+              </mesh>
+            </group>
+            {/* 8. Audio 3.5 mm combo jack */}
+            <mesh position={[0, 0, d * 0.51]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.3, 0.3, 1.0, 12]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
+            </mesh>
+          </group>
+
+          {/* Front-left recessed SD card reader slot */}
+          <mesh position={[-w * 0.28, h * 0.75, d * 0.48]}>
+            <boxGeometry args={[2.8, h * 1.1, 0.9]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.42} />
+          </mesh>
         </group>
       )}
 

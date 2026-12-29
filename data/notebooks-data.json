@@ -126,14 +126,14 @@
           "layer": 0,
           "subsystem": "structure",
           "position": [
-            -5.5,
-            -0.45,
-            4
+            -6.8,
+            -0.46,
+            5.1
           ],
           "size": [
-            16,
+            18.6,
             0.2,
-            12
+            11.4
           ],
           "partNumbers": [
             "Tampa Inferior X550L"
@@ -157,13 +157,13 @@
           "subsystem": "power",
           "position": [
             0,
-            0.8,
-            -10
+            0.9,
+            -10.3
           ],
           "size": [
-            26.5,
-            1.8,
-            4.2
+            26.8,
+            2.05,
+            3.5
           ],
           "partNumbers": [
             "A41-X550A (14.8V 4 células)"
@@ -173,7 +173,7 @@
           "notes": "Sempre remova antes de iniciar qualquer abertura ou medição de continuidade.",
           "shapeType": "battery",
           "dimensionSource": "verified_listing",
-          "sourceNote": "Bateria externa A41-X550A (14.8V 4 células) — referência de mercado.",
+          "sourceNote": "Bateria externa A41-X550A (267.5-268.8 x 20.2-20.9 x 32.7-36.3 mm) — medidas verificadas em anúncios OEM.",
           "friendly": {
             "whatItDoes": "Guarda energia para o notebook funcionar longe da tomada.",
             "upgradeText": "Pode trocar facilmente por uma bateria nova (modelo A41-X550A) se estiver durando pouco.",
@@ -186,9 +186,9 @@
           "layer": 1,
           "subsystem": "memory",
           "position": [
-            -2,
-            0.9,
-            3
+            -2.2,
+            1.15,
+            4.4
           ],
           "size": [
             6.76,
@@ -216,9 +216,9 @@
           "layer": 1,
           "subsystem": "storage",
           "position": [
-            -11.5,
-            0.9,
-            5
+            -11.6,
+            0.88,
+            5.8
           ],
           "size": [
             10,
@@ -246,9 +246,9 @@
           "layer": 1,
           "subsystem": "storage",
           "position": [
-            11.8,
-            0.9,
-            1.5
+            12.5,
+            0.92,
+            1.2
           ],
           "size": [
             12.8,
@@ -276,14 +276,14 @@
           "layer": 2,
           "subsystem": "logic",
           "position": [
-            -3.5,
-            1.3,
-            -1.5
+            -4.2,
+            1.32,
+            -1.2
           ],
           "size": [
-            25,
+            25.6,
             0.2,
-            18
+            18.6
           ],
           "partNumbers": [
             "X550LA / X550LD Mainboard"
@@ -306,17 +306,18 @@
           "layer": 2,
           "subsystem": "thermal",
           "position": [
-            -12.5,
-            1.6,
-            -5.5
+            -13,
+            1.58,
+            -4.5
           ],
           "size": [
-            8.5,
-            1,
-            8
+            9,
+            1.05,
+            7.6
           ],
           "partNumbers": [
-            "Cooler Asus X550L"
+            "Cooler Asus X550L",
+            "13NB02F1AM0101"
           ],
           "riskLevel": "medium",
           "upgradeable": false,
@@ -336,9 +337,9 @@
           "layer": 2,
           "subsystem": "power",
           "position": [
-            -18.2,
-            1.4,
-            -7
+            -18.1,
+            1.42,
+            -8.2
           ],
           "size": [
             1.5,
@@ -366,12 +367,12 @@
           "layer": 2,
           "subsystem": "interface",
           "position": [
-            -15.5,
-            1.9,
-            -9
+            -16.2,
+            1.92,
+            -8.8
           ],
           "size": [
-            3.5,
+            3.6,
             0.2,
             2
           ],
@@ -396,12 +397,12 @@
           "layer": 2,
           "subsystem": "flats",
           "position": [
-            -12,
-            1.85,
-            -7
+            -11.8,
+            1.72,
+            -6.2
           ],
           "size": [
-            8,
+            10.5,
             0.05,
             0.35
           ],
@@ -486,13 +487,13 @@
           "layer": 4,
           "subsystem": "flats",
           "position": [
-            -11,
-            2.7,
-            -6.5
+            -12.2,
+            2.45,
+            -7.6
           ],
           "size": [
-            1.5,
-            0.3,
+            1.2,
+            0.25,
             11
           ],
           "partNumbers": [
@@ -554,9 +555,9 @@
           "expectedOk": "18.8V a 19.5V estáveis",
           "faultIndication": "0V ou oscilando ao mexer o plug (solda fria / jack trincado)",
           "position": [
-            -18.2,
-            1.7,
-            -7
+            -18.1,
+            1.72,
+            -8.2
           ]
         },
         {
@@ -570,9 +571,9 @@
           "expectedOk": "Bipe contínuo / < 1 Ω em todas as 6 vias",
           "faultIndication": "Circuito aberto (OL) indica trilha partida na dobra do flat",
           "position": [
-            -12,
-            2.1,
-            -7
+            -11.8,
+            2,
+            -6.2
           ]
         },
         {
@@ -586,9 +587,9 @@
           "expectedOk": "~3.3V em standby; cai para 0V ao pressionar o botão",
           "faultIndication": "0V permanente (falha na linha 3.3V always-on ou flat rompido) ou não zera ao apertar (botão oxidado)",
           "position": [
-            -15.5,
-            2.2,
-            -9
+            -16.2,
+            2.22,
+            -8.8
           ]
         }
       ],

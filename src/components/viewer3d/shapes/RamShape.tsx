@@ -3,8 +3,9 @@
 import React from 'react';
 import type { ShapeProps } from './types';
 
-export function RamShape({ component, size, mainMaterial }: ShapeProps) {
+export function RamShape({ component, notebookId, size, mainMaterial }: ShapeProps) {
   const [w, h, d] = size;
+  const isAsus = notebookId === 'asus-x550l';
   const isDual =
     component.name.toLowerCase().includes('2x') || h >= 0.4;
 
@@ -31,6 +32,14 @@ export function RamShape({ component, size, mainMaterial }: ShapeProps) {
           <meshStandardMaterial color="#020617" roughness={0.9} />
         </mesh>
       ))}
+      {/* Asus X550L silver metal side retention latches */}
+      {isAsus &&
+        [-1, 1].map((side) => (
+          <mesh key={side} position={[side * (w * 0.52), 0.02, -d * 0.05]}>
+            <boxGeometry args={[0.24, Math.max(h * 1.15, 0.32), d * 0.65]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.92} roughness={0.18} />
+          </mesh>
+        ))}
       {/* DRAM IC chips (4 across) */}
       {[-0.33, -0.11, 0.11, 0.33].map((ox, i) => (
         <mesh key={i} position={[w * ox, isDual ? h * 0.24 : h * 0.46, -d * 0.08]}>
