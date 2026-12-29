@@ -1,0 +1,1713 @@
+{
+  "schemaVersion": "1.0.0",
+  "coordinateSystem": {
+    "units": "cm",
+    "axes": {
+      "X": "width (-left, +right)",
+      "Y": "vertical stack (0=bottom chassis, +up)",
+      "Z": "depth (-hinge/rear, +front/palmrest)"
+    },
+    "explodedFormula": "visualY = baseY + layer * explodeFactor * 4.5"
+  },
+  "subsystems": {
+    "structure": {
+      "label": "Estrutura",
+      "color": "#64748b"
+    },
+    "power": {
+      "label": "Energia",
+      "color": "#ef4444"
+    },
+    "logic": {
+      "label": "Placa / Lógica",
+      "color": "#10b981"
+    },
+    "memory": {
+      "label": "Memória RAM",
+      "color": "#3b82f6"
+    },
+    "storage": {
+      "label": "Armazenamento",
+      "color": "#8b5cf6"
+    },
+    "thermal": {
+      "label": "Térmico",
+      "color": "#f97316"
+    },
+    "interface": {
+      "label": "Interface / Teclado",
+      "color": "#eab308"
+    },
+    "flats": {
+      "label": "Cabos Flat",
+      "color": "#ec4899"
+    },
+    "display": {
+      "label": "Vídeo / Tela",
+      "color": "#06b6d4"
+    }
+  },
+  "notebooks": [
+    {
+      "id": "asus-x550l",
+      "name": "Asus X550L",
+      "subtitle": "Séries X550LA / X550LD / X550LC (15.6\")",
+      "dimensionsCm": {
+        "width": 38,
+        "depth": 25.1,
+        "height": 2.5
+      },
+      "specs": {
+        "cpu": "Intel Core 4ª Gen U-series (BGA soldada)",
+        "ram": "4 GB DDR3L soldados + 1 slot SO-DIMM DDR3L 1.35V (máx. 12 GB)",
+        "storage": "1x SATA III 2.5\" + DVD (aceita Caddy 9.5 mm)",
+        "display": "15.6\" (40 pinos LVDS HD ou 30 pinos eDP FHD)",
+        "powerInput": "19.0V / 3.42A (DC Jack soldado na placa)",
+        "toolsRequired": [
+          "Phillips PH0 / PH1",
+          "Espátula plástica",
+          "Álcool isopropílico",
+          "Multímetro",
+          "Fonte assimétrica 19V"
+        ]
+      },
+      "benchPowerPreset": {
+        "voltageV": 19,
+        "currentLimitA": 3,
+        "shortTestVoltageV": 1,
+        "shortTestCurrentA": 1,
+        "standbyNormalMa": "5 a 25 mA",
+        "notes": "Se consumir acima de 100 mA em standby sem apertar o power, há curto na linha primária (19V/3.3V/5V)."
+      },
+      "pros": [
+        "Tampa inferior de acesso rápido para RAM e HD/SSD",
+        "Bateria externa removível facilita testes seguros",
+        "Aceita SSD SATA + segundo disco via Caddy 9.5 mm"
+      ],
+      "cons": [
+        "CPU e 4 GB de RAM soldados na placa-mãe",
+        "Teclado rebitado no palmrest dificulta troca isolada",
+        "Buchas de dobradiça frágeis e flats curtos sob o palmrest"
+      ],
+      "components": [
+        {
+          "id": "x550l-base",
+          "name": "Base Inferior (Chassi)",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            38,
+            0.8,
+            25.1
+          ],
+          "partNumbers": [
+            "Carcaça Base X550L"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "Mapeie o tamanho de cada parafuso ao remover para não furar o palmrest na montagem."
+        },
+        {
+          "id": "x550l-service-cover",
+          "name": "Tampa de Acesso Rápido (RAM/HD)",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            -5.5,
+            -0.45,
+            4
+          ],
+          "size": [
+            16,
+            0.2,
+            12
+          ],
+          "partNumbers": [
+            "Tampa Inferior X550L"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "2 parafusos dão acesso direto ao slot de RAM livre e à baia SATA."
+        },
+        {
+          "id": "x550l-battery",
+          "name": "Bateria Externa 14.8V",
+          "layer": 1,
+          "subsystem": "power",
+          "position": [
+            0,
+            0.8,
+            -10
+          ],
+          "size": [
+            26.5,
+            1.8,
+            4.2
+          ],
+          "partNumbers": [
+            "A41-X550A (14.8V 4 células)"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Sempre remova antes de iniciar qualquer abertura ou medição de continuidade."
+        },
+        {
+          "id": "x550l-ram-slot",
+          "name": "Slot RAM SO-DIMM DDR3L",
+          "layer": 1,
+          "subsystem": "memory",
+          "position": [
+            -2,
+            0.9,
+            3
+          ],
+          "size": [
+            6.8,
+            0.3,
+            3
+          ],
+          "partNumbers": [
+            "DDR3L 1600MHz 1.35V (até 8 GB)"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "Aceita 1 pente de até 8 GB DDR3L 1.35V, somando 12 GB com os 4 GB soldados."
+        },
+        {
+          "id": "x550l-sata",
+          "name": "Baia SSD / HD 2.5\" SATA III",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            -11.5,
+            0.9,
+            5
+          ],
+          "size": [
+            10,
+            0.7,
+            7
+          ],
+          "partNumbers": [
+            "SSD 2.5\" SATA III"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Principal upgrade de velocidade para o X550L."
+        },
+        {
+          "id": "x550l-odd",
+          "name": "Drive DVD / Caddy 9.5 mm",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            11.8,
+            0.9,
+            1.5
+          ],
+          "size": [
+            12.8,
+            0.95,
+            12.7
+          ],
+          "partNumbers": [
+            "Caddy SATA 9.5 mm"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Pode ser substituído por Caddy 9.5 mm para segundo HD/SSD."
+        },
+        {
+          "id": "x550l-mobo",
+          "name": "Placa-Mãe Asus X550L",
+          "layer": 2,
+          "subsystem": "logic",
+          "position": [
+            -3.5,
+            1.3,
+            -1.5
+          ],
+          "size": [
+            25,
+            0.2,
+            18
+          ],
+          "partNumbers": [
+            "X550LA / X550LD Mainboard"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "Contém CPU e 4 GB de RAM soldados. Limpeza do cooler exige remover a placa."
+        },
+        {
+          "id": "x550l-cooling",
+          "name": "Cooler + Dissipador",
+          "layer": 2,
+          "subsystem": "thermal",
+          "position": [
+            -12.5,
+            1.6,
+            -5.5
+          ],
+          "size": [
+            8.5,
+            1,
+            8
+          ],
+          "partNumbers": [
+            "Cooler Asus X550L"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": false,
+          "notes": "Acúmulo de poeira no radiador causa desligamento súbito."
+        },
+        {
+          "id": "x550l-dcjack",
+          "name": "Conector DC Jack (Soldado)",
+          "layer": 2,
+          "subsystem": "power",
+          "position": [
+            -18.2,
+            1.4,
+            -7
+          ],
+          "size": [
+            1.5,
+            1,
+            1.8
+          ],
+          "partNumbers": [
+            "DC Jack Asus X550L"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "Soldado na placa-mãe. Propenso a solda fria ou pino central trincado."
+        },
+        {
+          "id": "x550l-power-board",
+          "name": "Placa Botão Power",
+          "layer": 2,
+          "subsystem": "interface",
+          "position": [
+            -15.5,
+            1.9,
+            -9
+          ],
+          "size": [
+            3.5,
+            0.2,
+            2
+          ],
+          "partNumbers": [
+            "Power Switch Board X550L"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "Ponto frequente de oxidação. Limpar com álcool isopropílico e testar microswitch."
+        },
+        {
+          "id": "x550l-power-flat",
+          "name": "Cabo Flat Botão Power (6 Vias)",
+          "layer": 2,
+          "subsystem": "flats",
+          "position": [
+            -12,
+            1.85,
+            -7
+          ],
+          "size": [
+            8,
+            0.05,
+            0.35
+          ],
+          "partNumbers": [
+            "Flat 6 vias 0.5mm 15-20cm (conferir normal/invertido)"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "CRÍTICO: conferir se as vias são no mesmo lado ou invertidas antes de ligar a placa."
+        },
+        {
+          "id": "x550l-palmrest",
+          "name": "Palmrest + Teclado Rebitado",
+          "layer": 3,
+          "subsystem": "interface",
+          "position": [
+            0,
+            2.1,
+            0.5
+          ],
+          "size": [
+            37.6,
+            0.5,
+            24.5
+          ],
+          "partNumbers": [
+            "Teclado ABNT2 X550L"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "Levantar devagar (máx. 30°) para não rasgar flats curtos de teclado, touchpad e power."
+        },
+        {
+          "id": "x550l-hinges",
+          "name": "Dobradiças da Tela",
+          "layer": 4,
+          "subsystem": "structure",
+          "position": [
+            0,
+            2.6,
+            -12
+          ],
+          "size": [
+            30,
+            1.2,
+            2
+          ],
+          "partNumbers": [
+            "Par Dobradiças X550L"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "CRÍTICO: endurecem com o tempo e arrancam buchas de latão da base."
+        },
+        {
+          "id": "x550l-lcd-flat",
+          "name": "Cabo Flat Display (30 ou 40 Pinos)",
+          "layer": 4,
+          "subsystem": "flats",
+          "position": [
+            -11,
+            2.7,
+            -11.5
+          ],
+          "size": [
+            1.5,
+            0.3,
+            14
+          ],
+          "partNumbers": [
+            "1422-01M6000 (40 pinos HD)",
+            "Flat FHD 30 pinos X550LA/LD"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "OBRIGATÓRIO conferir fisicamente se a tela usa 30 pinos eDP ou 40 pinos LVDS."
+        },
+        {
+          "id": "x550l-display",
+          "name": "Tela 15.6\" HD/FHD",
+          "layer": 4,
+          "subsystem": "display",
+          "position": [
+            0,
+            14.5,
+            -12.3
+          ],
+          "size": [
+            37.8,
+            23.5,
+            0.6
+          ],
+          "partNumbers": [
+            "Painel 15.6\" Slim 30p/40p"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "Teste vídeo externo via HDMI antes de condenar a tela ou o cabo flat."
+        }
+      ],
+      "testPoints": [
+        {
+          "id": "TP1",
+          "componentId": "x550l-dcjack",
+          "name": "Entrada DC Jack 19V",
+          "tool": "Multímetro",
+          "scale": "DCV 20V",
+          "blackProbe": "Carcaça metálica da porta USB/HDMI (GND)",
+          "redProbe": "Pino central / pad positivo do DC Jack na placa",
+          "expectedOk": "18.8V a 19.5V estáveis",
+          "faultIndication": "0V ou oscilando ao mexer o plug (solda fria / jack trincado)",
+          "position": [
+            -18.2,
+            1.7,
+            -7
+          ]
+        },
+        {
+          "id": "TP2",
+          "componentId": "x550l-power-flat",
+          "name": "Continuidade Flat Power (6 Vias)",
+          "tool": "Multímetro",
+          "scale": "Continuidade (Bipe)",
+          "blackProbe": "Extremidade A da via 1..6 (aparelho DESENERGIZADO)",
+          "redProbe": "Extremidade B correspondente da mesma via",
+          "expectedOk": "Bipe contínuo / < 1 Ω em todas as 6 vias",
+          "faultIndication": "Circuito aberto (OL) indica trilha partida na dobra do flat",
+          "position": [
+            -12,
+            2.1,
+            -7
+          ]
+        },
+        {
+          "id": "TP3",
+          "componentId": "x550l-power-board",
+          "name": "Tensão de Standby no Botão Power",
+          "tool": "Multímetro",
+          "scale": "DCV 20V",
+          "blackProbe": "GND da placa",
+          "redProbe": "Terminal ativo do microswitch Power",
+          "expectedOk": "~3.3V em standby; cai para 0V ao pressionar o botão",
+          "faultIndication": "0V permanente (falha na linha 3.3V always-on ou flat rompido) ou não zera ao apertar (botão oxidado)",
+          "position": [
+            -15.5,
+            2.2,
+            -9
+          ]
+        }
+      ],
+      "disassemblyChecklist": [
+        {
+          "step": 1,
+          "text": "Desconectar fonte externa e remover a bateria externa.",
+          "critical": true
+        },
+        {
+          "step": 2,
+          "text": "Segurar o botão Power por 20 segundos para drenar energia residual.",
+          "critical": false
+        },
+        {
+          "step": 3,
+          "text": "Remover tampa de acesso rápido inferior (RAM e HD/SSD).",
+          "critical": false
+        },
+        {
+          "step": 4,
+          "text": "Remover todos os parafusos da base mapeando os tamanhos (longos vs curtos) e sacar o drive de DVD.",
+          "critical": true
+        },
+        {
+          "step": 5,
+          "text": "Destravar o palmrest com espátula plástica e abrir no máximo 30°.",
+          "critical": true
+        },
+        {
+          "step": 6,
+          "text": "Soltar travas ZIF e desconectar flats curtos de teclado, touchpad e botão Power antes de retirar o palmrest.",
+          "critical": true
+        }
+      ],
+      "diagnosticTrees": [
+        {
+          "symptom": "Não liga / Botão Power sem resposta",
+          "steps": [
+            "Remover bateria e fonte; segurar Power 20s; testar só na fonte.",
+            "Medir TP1 (19V no DC Jack) e observar consumo na fonte assimétrica.",
+            "Inspecionar oxidação na placa Power, limpar com álcool isopropílico e testar continuidade do flat 6 vias (TP2).",
+            "Medir TP3 (~3.3V no botão Power) e verificar se zera ao pressionar."
+          ]
+        },
+        {
+          "symptom": "Liga mas sem imagem na tela",
+          "steps": [
+            "Conectar monitor externo via HDMI ou VGA.",
+            "Se der vídeo externo: defeito no cabo flat LCD (conferir 30 vs 40 pinos) ou painel.",
+            "Se não der vídeo externo: testar sem o pente de RAM extra (limpar contatos) e verificar aquecimento da CPU."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dell-inspiron-5558",
+      "name": "Dell Inspiron 15 5558",
+      "subtitle": "Série 5000 (15.6\" — Placa Power LS-B844P)",
+      "dimensionsCm": {
+        "width": 38,
+        "depth": 26,
+        "height": 2.4
+      },
+      "specs": {
+        "cpu": "Intel Core 5ª Gen Broadwell U-series (BGA soldada)",
+        "ram": "2x slots SO-DIMM DDR3L 1.35V (máx. 16 GB Dual Channel)",
+        "storage": "1x SATA III 2.5\" + DVD (Caddy 9.5 mm) — sem slot M.2",
+        "display": "15.6\" (versões sem touch ou touchscreen)",
+        "powerInput": "19.5V / 3.34A (65W) — DC Jack em cabo removível KD4T9",
+        "toolsRequired": [
+          "Phillips PH0 / PH1",
+          "Espátula plástica",
+          "Multímetro",
+          "Fonte original Dell 19.5V (pino ID) / Assimétrica"
+        ]
+      },
+      "benchPowerPreset": {
+        "voltageV": 19.5,
+        "currentLimitA": 3.34,
+        "shortTestVoltageV": 1,
+        "shortTestCurrentA": 1,
+        "standbyNormalMa": "5 a 30 mA",
+        "notes": "Sem o pino central de ID da fonte original Dell, a placa liga para teste mas pode não carregar a bateria e reduzir o clock."
+      },
+      "pros": [
+        "Acesso rápido a 2 slots de RAM (até 16 GB Dual Channel), SSD e teclado",
+        "DC Jack por cabo removível (troca sem solda)",
+        "Peças abundantes, baratas e códigos de bipe claros"
+      ],
+      "cons": [
+        "Exige estritamente RAM DDR3L 1.35V (DDR3 1.5V não funciona)",
+        "Sem slot M.2 NVMe e CPU soldada",
+        "Parafusos ocultos sob o teclado e sob o drive de DVD"
+      ],
+      "components": [
+        {
+          "id": "d5558-base",
+          "name": "Base Inferior (Chassi)",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            38,
+            0.8,
+            26
+          ],
+          "partNumbers": [
+            "Base Inferior Inspiron 15 5558"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "Lembre-se dos parafusos finos dentro do compartimento do DVD."
+        },
+        {
+          "id": "d5558-service-cover",
+          "name": "Tampa de Serviço (RAM/HD)",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            -4,
+            -0.45,
+            3.5
+          ],
+          "size": [
+            18,
+            0.2,
+            13
+          ],
+          "partNumbers": [
+            "Tampa Serviço 5558"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "Acesso rápido aos 2 slots DDR3L e ao SSD/HD."
+        },
+        {
+          "id": "d5558-battery",
+          "name": "Bateria Externa M5Y1K (14.8V)",
+          "layer": 1,
+          "subsystem": "power",
+          "position": [
+            0,
+            0.8,
+            -10.5
+          ],
+          "size": [
+            27,
+            1.9,
+            4
+          ],
+          "partNumbers": [
+            "M5Y1K (14.8V 4 células)"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Compatível com Inspiron 3551, 3558, 5558 e 5559."
+        },
+        {
+          "id": "d5558-ram",
+          "name": "2x Slots RAM DDR3L (1.35V)",
+          "layer": 1,
+          "subsystem": "memory",
+          "position": [
+            -1.5,
+            0.9,
+            2.5
+          ],
+          "size": [
+            7,
+            0.6,
+            6.5
+          ],
+          "partNumbers": [
+            "PC3L-12800S DDR3L 1.35V (até 2x 8 GB)"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "ATENÇÃO: usar apenas DDR3L (1.35V). DDR3 1.5V gera 2 ou 4 bipes."
+        },
+        {
+          "id": "d5558-sata",
+          "name": "Baia SSD / HD 2.5\" SATA III",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            -12,
+            0.9,
+            5.5
+          ],
+          "size": [
+            10,
+            0.7,
+            7
+          ],
+          "partNumbers": [
+            "SSD 2.5\" SATA III"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Não possui slot M.2; SSD SATA é obrigatório para bom desempenho."
+        },
+        {
+          "id": "d5558-odd",
+          "name": "Drive DVD / Caddy 9.5 mm",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            12,
+            0.9,
+            2
+          ],
+          "size": [
+            12.8,
+            0.95,
+            12.7
+          ],
+          "partNumbers": [
+            "Caddy SATA 9.5 mm"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "CRÍTICO: há parafusos finos escondidos sob o drive de DVD que prendem o palmrest."
+        },
+        {
+          "id": "d5558-mobo",
+          "name": "Placa-Mãe Inspiron 5558",
+          "layer": 2,
+          "subsystem": "logic",
+          "position": [
+            -3,
+            1.3,
+            -1.5
+          ],
+          "size": [
+            26,
+            0.2,
+            18.5
+          ],
+          "partNumbers": [
+            "AAL10 LA-B843P"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "CPU Broadwell soldada."
+        },
+        {
+          "id": "d5558-cooling",
+          "name": "Cooler + Dissipador",
+          "layer": 2,
+          "subsystem": "thermal",
+          "position": [
+            -13,
+            1.6,
+            -5
+          ],
+          "size": [
+            8.5,
+            1,
+            8
+          ],
+          "partNumbers": [
+            "Cooler Dell 5558"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": false,
+          "notes": "Requer remoção do palmrest para limpeza completa."
+        },
+        {
+          "id": "d5558-dcjack",
+          "name": "Conector DC Jack (Cabo Removível)",
+          "layer": 2,
+          "subsystem": "power",
+          "position": [
+            -17.5,
+            1.4,
+            -8.5
+          ],
+          "size": [
+            2,
+            1,
+            10
+          ],
+          "partNumbers": [
+            "KD4T9",
+            "DC30100UD00",
+            "DC30100VV00"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "Cabo de ~12 cm com plug na placa-mãe. Troca simples sem necessidade de solda."
+        },
+        {
+          "id": "d5558-power-board",
+          "name": "Placa + Flat Botão Power LS-B844P",
+          "layer": 2,
+          "subsystem": "interface",
+          "position": [
+            15.5,
+            1.9,
+            -9.5
+          ],
+          "size": [
+            3.8,
+            0.2,
+            2.2
+          ],
+          "partNumbers": [
+            "LS-B844P"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "Compatível com Inspiron 5458, 5558, 5559, 5566 e Vostro 3558. Cabo flat geralmente acompanha a placa."
+        },
+        {
+          "id": "d5558-palmrest",
+          "name": "Palmrest Superior",
+          "layer": 3,
+          "subsystem": "structure",
+          "position": [
+            0,
+            2,
+            0.5
+          ],
+          "size": [
+            37.6,
+            0.4,
+            25.4
+          ],
+          "partNumbers": [
+            "Palmrest Dell 5558"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "CRÍTICO: só destrave após retirar todos os parafusos sob o teclado e sob o DVD."
+        },
+        {
+          "id": "d5558-keyboard",
+          "name": "Teclado ABNT2 (Travas Superiores)",
+          "layer": 3,
+          "subsystem": "interface",
+          "position": [
+            -1,
+            2.25,
+            -1
+          ],
+          "size": [
+            34.5,
+            0.3,
+            11
+          ],
+          "partNumbers": [
+            "Teclado ABNT2 Dell 5558 (com ou sem backlight)"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Sai por cima destravando 5 travinhas na borda superior."
+        },
+        {
+          "id": "d5558-lcd-flat",
+          "name": "Cabo Flat LCD (3558 / 5558)",
+          "layer": 4,
+          "subsystem": "flats",
+          "position": [
+            -10.5,
+            2.7,
+            -12
+          ],
+          "size": [
+            1.5,
+            0.3,
+            14
+          ],
+          "partNumbers": [
+            "DC02002BZ00 / 0WNXWK (Touch)",
+            "Flat Non-Touch 3558/5555/5558"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "Conferir se a versão da máquina é Touch ou Non-Touch."
+        },
+        {
+          "id": "d5558-display",
+          "name": "Tela 15.6\"",
+          "layer": 4,
+          "subsystem": "display",
+          "position": [
+            0,
+            14.5,
+            -12.8
+          ],
+          "size": [
+            37.8,
+            23.5,
+            0.6
+          ],
+          "partNumbers": [
+            "Painel 15.6\" Dell 5558"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "8 bipes ao ligar indicam falha de tela ou flat LCD."
+        }
+      ],
+      "testPoints": [
+        {
+          "id": "TP1",
+          "componentId": "d5558-dcjack",
+          "name": "Plug do Cabo DC Jack KD4T9 na Placa",
+          "tool": "Multímetro",
+          "scale": "DCV 20V",
+          "blackProbe": "GND (fios pretos do plug ou carcaça USB)",
+          "redProbe": "Fios vermelhos (+19.5V) do conector DC Jack",
+          "expectedOk": "19.3V a 19.7V",
+          "faultIndication": "0V com fonte boa indica cabo KD4T9 rompido internamente",
+          "position": [
+            -17.5,
+            1.7,
+            -8.5
+          ]
+        },
+        {
+          "id": "TP2",
+          "componentId": "d5558-power-board",
+          "name": "Placa Botão Power LS-B844P",
+          "tool": "Multímetro",
+          "scale": "DCV 20V / Continuidade",
+          "blackProbe": "GND da placa",
+          "redProbe": "Terminal do microswitch LS-B844P",
+          "expectedOk": "~3.3V em standby que vai a 0V ao pressionar",
+          "faultIndication": "Não altera ao apertar ou flat sem continuidade",
+          "position": [
+            15.5,
+            2.2,
+            -9.5
+          ]
+        },
+        {
+          "id": "TP3",
+          "componentId": "d5558-ram",
+          "name": "Alimentação RAM DDR3L",
+          "tool": "Multímetro",
+          "scale": "DCV 20V",
+          "blackProbe": "GND",
+          "redProbe": "Bobina de alimentação de memória (placa ligada)",
+          "expectedOk": "~1.35V (padrão DDR3L)",
+          "faultIndication": "0V (falha na fonte secundária de RAM) ou 2/4 bipes por pente incompatível",
+          "position": [
+            -1.5,
+            1.3,
+            2.5
+          ]
+        }
+      ],
+      "disassemblyChecklist": [
+        {
+          "step": 1,
+          "text": "Desconectar fonte, remover bateria externa M5Y1K e drenar energia (Power 20s).",
+          "critical": true
+        },
+        {
+          "step": 2,
+          "text": "Remover tampa de serviço inferior, drive de DVD e todos os parafusos da base.",
+          "critical": false
+        },
+        {
+          "step": 3,
+          "text": "Remover os parafusos finos escondidos dentro do compartimento do drive de DVD.",
+          "critical": true
+        },
+        {
+          "step": 4,
+          "text": "Destravar as 5 travas superiores do teclado, desconectar o flat e remover o teclado.",
+          "critical": false
+        },
+        {
+          "step": 5,
+          "text": "Remover todos os parafusos sob o teclado e desconectar os flats de touchpad e placa Power LS-B844P.",
+          "critical": true
+        },
+        {
+          "step": 6,
+          "text": "Destravar o palmrest pelas bordas com espátula plástica sem forçar.",
+          "critical": false
+        }
+      ],
+      "diagnosticTrees": [
+        {
+          "symptom": "Não liga / Botão Power falhando",
+          "steps": [
+            "Reset elétrico (sem bateria/fonte, segurar Power 20s).",
+            "Medir TP1 (19.5V no plug do cabo KD4T9).",
+            "Inspecionar e testar placa + flat LS-B844P (TP2)."
+          ]
+        },
+        {
+          "symptom": "Emitindo bipes ao ligar (Beep Codes Dell)",
+          "steps": [
+            "2 ou 4 bipes: limpar contatos da RAM, testar 1 pente por vez e confirmar que é DDR3L 1.35V.",
+            "7 bipes: falha de CPU/placa-mãe.",
+            "8 bipes: testar HDMI externo e revisar cabo flat LCD."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-g450",
+      "name": "Lenovo G450",
+      "subtitle": "Placa Compal KIWA5 LA-5081P (14.0\" — Socket P)",
+      "dimensionsCm": {
+        "width": 34,
+        "depth": 23.2,
+        "height": 3.4
+      },
+      "specs": {
+        "cpu": "Intel Socket P removível (Core 2 Duo — upgrade alvo: T9300 / T9500 FSB 800)",
+        "ram": "2x slots SO-DIMM DDR3 1.5V (unidade atual: 8 GB DDR3)",
+        "storage": "1x SATA II 2.5\" (3 Gbps ~280 MB/s) + DVD (Caddy 12.7 mm) — atual: SSD 512 GB",
+        "display": "14.0\" HD (1366x768) LED",
+        "powerInput": "20.0V / 3.25A (65W) ou 19V conforme etiqueta",
+        "toolsRequired": [
+          "Phillips PH1",
+          "Espátula plástica",
+          "Pasta térmica + Thermal Pad chipset",
+          "Multímetro"
+        ]
+      },
+      "benchPowerPreset": {
+        "voltageV": 20,
+        "currentLimitA": 3.25,
+        "shortTestVoltageV": 1,
+        "shortTestCurrentA": 1,
+        "standbyNormalMa": "5 a 30 mA",
+        "notes": "Plataforma robusta; confira sempre a tensão nominal da fonte (20V padrão Lenovo) antes de energizar."
+      },
+      "pros": [
+        "Tampa inferior ampla expõe CPU, cooler, RAM e SSD em minutos",
+        "Processador em soquete permite upgrade real (T9300 / T9500)",
+        "Teclado fácil de trocar e carcaça robusta"
+      ],
+      "cons": [
+        "Arquitetura antiga (SATA II, USB 2.0, sem instruções AVX)",
+        "Placa superior LS-5081P geralmente só encontrada usada/testada",
+        "Moldura plástica superior ressecada quebra travas se forçada"
+      ],
+      "components": [
+        {
+          "id": "g450-base",
+          "name": "Base Inferior",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            34,
+            1,
+            23.2
+          ],
+          "partNumbers": [
+            "Base Lenovo G450"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "Chassi robusto com excelente acesso inferior."
+        },
+        {
+          "id": "g450-service-cover",
+          "name": "Tampa Ampla de Manutenção",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            -2,
+            -0.55,
+            1
+          ],
+          "size": [
+            22,
+            0.2,
+            16
+          ],
+          "partNumbers": [
+            "Tampa Inferior G450"
+          ],
+          "riskLevel": "low",
+          "upgradeable": false,
+          "notes": "Dá acesso imediato a CPU, dissipador, cooler, RAM e SSD."
+        },
+        {
+          "id": "g450-battery",
+          "name": "Bateria Externa 11.1V (6 Células)",
+          "layer": 1,
+          "subsystem": "power",
+          "position": [
+            0,
+            1,
+            -9.5
+          ],
+          "size": [
+            20.5,
+            2,
+            5
+          ],
+          "partNumbers": [
+            "Bateria G430/G450/B460 11.1V"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Removível por travas externas."
+        },
+        {
+          "id": "g450-ram",
+          "name": "2x Slots RAM DDR3 1.5V (8 GB atuais)",
+          "layer": 1,
+          "subsystem": "memory",
+          "position": [
+            2,
+            1.1,
+            3
+          ],
+          "size": [
+            6.8,
+            0.6,
+            6.5
+          ],
+          "partNumbers": [
+            "DDR3 1066MHz 1.5V (2x 4 GB)"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Unidade do usuário já opera no limite prático de 8 GB DDR3."
+        },
+        {
+          "id": "g450-ssd",
+          "name": "SSD 512 GB 2.5\" (SATA II)",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            -10.5,
+            1.1,
+            5.5
+          ],
+          "size": [
+            10,
+            0.7,
+            7
+          ],
+          "partNumbers": [
+            "SSD 2.5\" SATA"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Opera limitado a ~280 MB/s pelo barramento SATA II (normal)."
+        },
+        {
+          "id": "g450-mobo",
+          "name": "Placa-Mãe KIWA5 LA-5081P",
+          "layer": 2,
+          "subsystem": "logic",
+          "position": [
+            -1.5,
+            1.6,
+            -1
+          ],
+          "size": [
+            24,
+            0.2,
+            17.5
+          ],
+          "partNumbers": [
+            "KIWA5 LA-5081P"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": false,
+          "notes": "Verifique se o chipset é GM45 ou GL40 antes de trocar o processador."
+        },
+        {
+          "id": "g450-cpu",
+          "name": "CPU Socket P (Removível)",
+          "layer": 2,
+          "subsystem": "logic",
+          "position": [
+            -4,
+            1.8,
+            -2.5
+          ],
+          "size": [
+            3.5,
+            0.4,
+            3.5
+          ],
+          "partNumbers": [
+            "Core 2 Duo T9300 / T9500 (FSB 800, 35W)"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "Gire a trava do soquete suavemente e alinhe o triângulo dourado sem forçar pinos."
+        },
+        {
+          "id": "g450-chipset",
+          "name": "Chipset GM45/GL40 + Thermal Pad",
+          "layer": 2,
+          "subsystem": "thermal",
+          "position": [
+            1.5,
+            1.75,
+            -2.5
+          ],
+          "size": [
+            3.2,
+            0.3,
+            3.2
+          ],
+          "partNumbers": [
+            "Thermal Pad 1.0-1.5 mm"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "CRÍTICO: não substitua o thermal pad grosso por pasta térmica comum."
+        },
+        {
+          "id": "g450-cooling",
+          "name": "Cooler + Dissipador de Cobre",
+          "layer": 2,
+          "subsystem": "thermal",
+          "position": [
+            -11,
+            1.9,
+            -4.5
+          ],
+          "size": [
+            8,
+            1.2,
+            7.5
+          ],
+          "partNumbers": [
+            "Cooler Lenovo G450/G550"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "Acesso super rápido pela tampa traseira."
+        },
+        {
+          "id": "g450-power-panel",
+          "name": "Placa Superior Power & Volume (LS-5081P)",
+          "layer": 3,
+          "subsystem": "interface",
+          "position": [
+            -9,
+            2.55,
+            -8.5
+          ],
+          "size": [
+            14,
+            0.25,
+            2
+          ],
+          "partNumbers": [
+            "LS-5081P com cabo flat"
+          ],
+          "riskLevel": "high",
+          "upgradeable": true,
+          "notes": "Controla botão Power, volume e atalhos acima do teclado."
+        },
+        {
+          "id": "g450-top-bezel",
+          "name": "Moldura Superior Acima do Teclado",
+          "layer": 3,
+          "subsystem": "structure",
+          "position": [
+            0,
+            2.75,
+            -8.8
+          ],
+          "size": [
+            33.5,
+            0.4,
+            3.2
+          ],
+          "partNumbers": [
+            "Moldura Botão Power G450"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "Plástico ressecado pela idade — destrave devagar com espátula plástica."
+        },
+        {
+          "id": "g450-keyboard",
+          "name": "Teclado ABNT2 (G430/G450/G530)",
+          "layer": 3,
+          "subsystem": "interface",
+          "position": [
+            0,
+            2.7,
+            -1.5
+          ],
+          "size": [
+            31,
+            0.4,
+            11.2
+          ],
+          "partNumbers": [
+            "Teclado ABNT2 Lenovo 3000 G430/G450/G530"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Não é rebitado; troca direta após retirar a moldura superior."
+        },
+        {
+          "id": "g450-display",
+          "name": "Tela 14.0\" HD LED",
+          "layer": 4,
+          "subsystem": "display",
+          "position": [
+            0,
+            13.5,
+            -11.5
+          ],
+          "size": [
+            33.6,
+            21,
+            0.8
+          ],
+          "partNumbers": [
+            "Painel 14.0\" HD LED"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "Dobradiças robustas para a categoria."
+        }
+      ],
+      "testPoints": [
+        {
+          "id": "TP1",
+          "componentId": "g450-power-panel",
+          "name": "Placa Superior LS-5081P (Power/Volume)",
+          "tool": "Multímetro",
+          "scale": "Continuidade (Bipe) / DCV 20V",
+          "blackProbe": "GND da placa-mãe",
+          "redProbe": "Contatos do cabo flat LS-5081P / microswitch Power",
+          "expectedOk": "Continuidade nas vias do flat e ~3.3V que zera ao pressionar Power",
+          "faultIndication": "Via rompida no flat ou microswitch sem retorno",
+          "position": [
+            -9,
+            2.85,
+            -8.5
+          ]
+        },
+        {
+          "id": "TP2",
+          "componentId": "g450-mobo",
+          "name": "Entrada de Alimentação 20V",
+          "tool": "Multímetro",
+          "scale": "DCV 200V (ou 20V auto)",
+          "blackProbe": "GND (carcaça USB/VGA)",
+          "redProbe": "Entrada positiva do conector DC",
+          "expectedOk": "19.5V a 20.5V",
+          "faultIndication": "0V ou queda brusca indicando curto primário",
+          "position": [
+            -15,
+            1.9,
+            -8
+          ]
+        }
+      ],
+      "disassemblyChecklist": [
+        {
+          "step": 1,
+          "text": "Desconectar carregador, remover bateria externa 11.1V e segurar Power por 20s.",
+          "critical": true
+        },
+        {
+          "step": 2,
+          "text": "Para RAM/SSD/Cooler/CPU: abrir apenas a tampa ampla inferior.",
+          "critical": false
+        },
+        {
+          "step": 3,
+          "text": "Para Teclado e LS-5081P: soltar os parafusos da base marcados com ícone de teclado/moldura.",
+          "critical": false
+        },
+        {
+          "step": 4,
+          "text": "Destravar a moldura superior devagar com espátula plástica para não quebrar travas ressecadas.",
+          "critical": true
+        },
+        {
+          "step": 5,
+          "text": "Desconectar o flat da placa LS-5081P antes de puxar a moldura, depois soltar os parafusos do teclado.",
+          "critical": true
+        }
+      ],
+      "diagnosticTrees": [
+        {
+          "symptom": "Botão Power ou Volume acima do teclado falhando",
+          "steps": [
+            "Remover moldura superior e limpar flat/conector da LS-5081P com álcool isopropílico.",
+            "Testar continuidade do flat e microswitch (TP1).",
+            "Substituir conjunto LS-5081P com cabo flat."
+          ]
+        },
+        {
+          "symptom": "Planejando upgrade de processador (T9300 / T9500)",
+          "steps": [
+            "Verificar chipset exato via lspci ou CPU-Z (GM45 vs GL40).",
+            "Priorizar T9300 ou T9500 (FSB 800 MHz, 35W) para compatibilidade máxima.",
+            "Trocar pasta térmica da CPU e preservar/substituir thermal pad do chipset."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hp-elitebook-x360-1030-g3",
+      "name": "HP EliteBook x360 1030 G3",
+      "subtitle": "Ultrabook 2-em-1 Alumínio CNC (13.3\" — USB-C PD 65W)",
+      "dimensionsCm": {
+        "width": 30.5,
+        "depth": 20.5,
+        "height": 1.58
+      },
+      "specs": {
+        "cpu": "Intel Core i5-8350U (8ª Gen — BGA soldada)",
+        "ram": "16 GB LPDDR3 soldados na placa-mãe (SEM upgrade)",
+        "storage": "1x M.2 2280 PCIe NVMe (atual: Samsung 512 GB — único upgrade modular)",
+        "display": "13.3\" Full HD IPS Touchscreen Gorilla Glass (sem VRR)",
+        "powerInput": "2x USB-C Thunderbolt 3 Power Delivery 65W (20V / 3.25A)",
+        "toolsRequired": [
+          "Chave Torx T5 (obrigatória)",
+          "Espátula plástica fina",
+          "Testador USB-C PD inline",
+          "Carregador USB-C PD 65W",
+          "Multímetro"
+        ]
+      },
+      "benchPowerPreset": {
+        "voltageV": 20,
+        "currentLimitA": 3.25,
+        "shortTestVoltageV": 1,
+        "shortTestCurrentA": 1,
+        "standbyNormalMa": "Negociação PD: 5V -> 20V",
+        "notes": "NUNCA injete 20V direto de fonte assimétrica comum na porta USB-C sem protocolo Power Delivery. Use carregador PD 65W + medidor USB-C inline."
+      },
+      "pros": [
+        "Construção premium em alumínio CNC e dobradiças 360°",
+        "Acesso direto a SSD M.2 NVMe, ventoinhas e bateria após tirar a tampa inferior",
+        "Ótimo desempenho com i5-8350U, 16 GB RAM e NVMe"
+      ],
+      "cons": [
+        "RAM LPDDR3 e CPU 100% soldados (zero expansão de memória)",
+        "Sensível a carregadores USB-C fora do padrão PD 65W (10 piscadas âmbar)",
+        "Teclado fica sob a placa-mãe e tela touch colada tem reposição cara"
+      ],
+      "components": [
+        {
+          "id": "hp1030-bottom",
+          "name": "Tampa Inferior Alumínio (Torx T5)",
+          "layer": 0,
+          "subsystem": "structure",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            30.5,
+            0.25,
+            20.5
+          ],
+          "partNumbers": [
+            "Bottom Cover EliteBook x360 1030 G3"
+          ],
+          "riskLevel": "high",
+          "upgradeable": false,
+          "notes": "CRÍTICO: usar chave Torx T5 exata (checar parafusos sob tiras de borracha)."
+        },
+        {
+          "id": "hp1030-battery",
+          "name": "Bateria Interna BM04XL (4 Células)",
+          "layer": 1,
+          "subsystem": "power",
+          "position": [
+            0,
+            0.45,
+            5
+          ],
+          "size": [
+            26,
+            0.55,
+            8.5
+          ],
+          "partNumbers": [
+            "BM04XL (conferir etiqueta interna)"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": true,
+          "notes": "PRIMEIRO componente a desconectar após abrir a tampa. Se estufar, empurra o touchpad."
+        },
+        {
+          "id": "hp1030-nvme",
+          "name": "SSD M.2 2280 NVMe (Samsung 512 GB)",
+          "layer": 1,
+          "subsystem": "storage",
+          "position": [
+            -7.5,
+            0.55,
+            -2
+          ],
+          "size": [
+            8,
+            0.25,
+            2.2
+          ],
+          "partNumbers": [
+            "SSD M.2 2280 PCIe NVMe Gen3/Gen4"
+          ],
+          "riskLevel": "low",
+          "upgradeable": true,
+          "notes": "Único componente principal de performance com upgrade modular."
+        },
+        {
+          "id": "hp1030-mobo",
+          "name": "Placa-Mãe Ultrafina",
+          "layer": 2,
+          "subsystem": "logic",
+          "position": [
+            0,
+            0.75,
+            -3.5
+          ],
+          "size": [
+            27,
+            0.15,
+            10.5
+          ],
+          "partNumbers": [
+            "System Board 1030 G3"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "Linhas always-on sempre energizadas se a bateria estiver plugada."
+        },
+        {
+          "id": "hp1030-cpu-ram",
+          "name": "CPU i5-8350U + 16 GB LPDDR3 (Soldados)",
+          "layer": 2,
+          "subsystem": "memory",
+          "position": [
+            0,
+            0.9,
+            -4
+          ],
+          "size": [
+            7.5,
+            0.2,
+            4
+          ],
+          "partNumbers": [
+            "Onboard BGA (sem reposição modular)"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "Não possui slots de RAM. Upgrade de memória é impossível."
+        },
+        {
+          "id": "hp1030-fans",
+          "name": "Duas Microventoinhas + Heatpipe",
+          "layer": 2,
+          "subsystem": "thermal",
+          "position": [
+            0,
+            0.95,
+            -7.2
+          ],
+          "size": [
+            18,
+            0.5,
+            4.5
+          ],
+          "partNumbers": [
+            "Dual Fan Assembly 1030 G3"
+          ],
+          "riskLevel": "medium",
+          "upgradeable": true,
+          "notes": "Segure as pás ao limpar com ar/pincel. Use pasta térmica viscosa de boa condutividade."
+        },
+        {
+          "id": "hp1030-usbc",
+          "name": "2x Portas USB-C Thunderbolt 3 PD",
+          "layer": 2,
+          "subsystem": "power",
+          "position": [
+            14.8,
+            0.8,
+            -5.5
+          ],
+          "size": [
+            1.2,
+            0.4,
+            4.2
+          ],
+          "partNumbers": [
+            "USB-C PD 65W (20V/3.25A)"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "Sempre testar as duas portas USB-C em caso de falha de carga ou 10 piscadas âmbar."
+        },
+        {
+          "id": "hp1030-kb",
+          "name": "Chassi Superior + Teclado (Sob a Placa)",
+          "layer": 3,
+          "subsystem": "interface",
+          "position": [
+            0,
+            1.15,
+            0
+          ],
+          "size": [
+            30.5,
+            0.35,
+            20.5
+          ],
+          "partNumbers": [
+            "918018-001",
+            "HPM16A6-US"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "Troca do teclado exige desmontagem completa da placa-mãe."
+        },
+        {
+          "id": "hp1030-display",
+          "name": "Tela 13.3\" IPS Touch (Colada 360°)",
+          "layer": 4,
+          "subsystem": "display",
+          "position": [
+            0,
+            11.2,
+            -10.2
+          ],
+          "size": [
+            30.3,
+            19.8,
+            0.4
+          ],
+          "partNumbers": [
+            "Display Assembly 13.3\" FHD Touch 1030 G3"
+          ],
+          "riskLevel": "critical",
+          "upgradeable": false,
+          "notes": "Vidro colado de alto custo. Sem suporte a VRR. Evite pressão nas bordas."
+        }
+      ],
+      "testPoints": [
+        {
+          "id": "TP1",
+          "componentId": "hp1030-usbc",
+          "name": "Negociação USB-C Power Delivery (Ambas Portas)",
+          "tool": "Testador USB-C PD Inline",
+          "scale": "Voltímetro / Amperímetro USB-C",
+          "blackProbe": "Inline na porta USB-C 1 e depois USB-C 2",
+          "redProbe": "Carregador USB-C PD 65W certificado",
+          "expectedOk": "Sobe de 5.0V para 20.0V (0.5A a 3.0A)",
+          "faultIndication": "Travado em 5V / 0.00A ou 10 piscadas âmbar (fazer Hard Reset 40s)",
+          "position": [
+            14.8,
+            1.15,
+            -5.5
+          ]
+        },
+        {
+          "id": "TP2",
+          "componentId": "hp1030-battery",
+          "name": "Tensão da Bateria Interna BM04XL",
+          "tool": "Multímetro",
+          "scale": "DCV 20V",
+          "blackProbe": "Terminal negativo (fios pretos) com bateria DESCONECTADA",
+          "redProbe": "Terminal positivo (fios vermelhos) da bateria",
+          "expectedOk": "14.0V a 15.4V",
+          "faultIndication": "< 11.5V indica descarga profunda ou BMS travada",
+          "position": [
+            0,
+            0.85,
+            5
+          ]
+        }
+      ],
+      "disassemblyChecklist": [
+        {
+          "step": 1,
+          "text": "Antes de abrir em caso de 10 piscadas âmbar: executar Hard Reset (Power por 40s) e testar a segunda porta USB-C com fonte PD 65W.",
+          "critical": true
+        },
+        {
+          "step": 2,
+          "text": "Remover parafusos da tampa inferior usando chave Torx T5 (checar sob as tiras de borracha).",
+          "critical": true
+        },
+        {
+          "step": 3,
+          "text": "Soltar a tampa de alumínio com espátula plástica fina sem pressionar a tela.",
+          "critical": false
+        },
+        {
+          "step": 4,
+          "text": "DESCONECTAR IMEDIATAMENTE o cabo da bateria interna BM04XL da placa-mãe antes de qualquer outra ação.",
+          "critical": true
+        },
+        {
+          "step": 5,
+          "text": "Segurar o botão Power por 30s para drenar capacitores antes de mexer no SSD NVMe ou ventoinhas.",
+          "critical": true
+        }
+      ],
+      "diagnosticTrees": [
+        {
+          "symptom": "10 piscadas na cor âmbar no LED / Não liga",
+          "steps": [
+            "Desconectar tudo e fazer Hard Reset (segurar Power por 40 segundos contínuos).",
+            "Testar a segunda porta USB-C com carregador Power Delivery 65W (TP1).",
+            "Abrir tampa inferior (Torx T5), desconectar bateria BM04XL, segurar Power 30s.",
+            "Ligar somente no carregador USB-C PD (sem bateria) para validar boot e medir tensão da bateria (TP2)."
+          ]
+        },
+        {
+          "symptom": "Aquecimento excessivo / Ventoinhas no máximo",
+          "steps": [
+            "Abrir tampa (Torx T5) e desconectar bateria interna.",
+            "Limpar as duas microventoinhas segurando as pás.",
+            "Trocar pasta térmica por composto de alta condutividade e boa viscosidade."
+          ]
+        }
+      ]
+    }
+  ]
+}
