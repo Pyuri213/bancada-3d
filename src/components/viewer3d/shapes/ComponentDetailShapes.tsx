@@ -152,6 +152,19 @@ export function Ssd25Shape({ notebookId, size, mainMaterial, viewMode, style }: 
         <boxGeometry args={[0.38, h * 0.4, d * 0.18]} />
         <meshStandardMaterial color="#f59e0b" metalness={0.82} roughness={0.24} />
       </mesh>
+      {/* Asus X550L dark metallic HDD caddy bracket framing (13NB00T1AP1801-1) */}
+      {isAsus && (
+        <group>
+          <mesh position={[0, 0, d * 0.51]}>
+            <boxGeometry args={[w * 1.02, h * 0.72, 0.14]} />
+            <meshStandardMaterial color="#334155" metalness={0.78} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0, -d * 0.51]}>
+            <boxGeometry args={[w * 1.02, h * 0.72, 0.14]} />
+            <meshStandardMaterial color="#334155" metalness={0.78} roughness={0.35} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
@@ -325,6 +338,7 @@ export function DisplayShape({
 }: ShapeProps) {
   const [w, h, d] = size;
   const isHP = notebookId === 'hp-elitebook-x360-1030-g3';
+  const isAsus = notebookId === 'asus-x550l';
 
   const lidGeo = useMemo(
     () =>
@@ -344,25 +358,38 @@ export function DisplayShape({
     };
   }, [lidGeo]);
 
-  // Note: ExtrudeGeometry rotated in createRoundedBoxGeometry expects (w, h, d) where h is extrusion Y,
-  // so for vertical display bezel we use a crisp rounded slab or standard box oriented along XY.
   return (
     <group>
-      {/* Outer lid / bezel frame */}
+      {/* Outer lid / bezel frame (Asus X550L: black matte inner bezel & black outer lid) */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[w, h, d]} />
         <meshPhysicalMaterial
-          color={viewMode === 'normal' ? (isHP ? '#cbd5e1' : '#1e293b') : style.color}
+          color={
+            viewMode === 'normal'
+              ? isHP
+                ? '#cbd5e1'
+                : isAsus
+                  ? '#11161f'
+                  : '#1e293b'
+              : style.color
+          }
           emissive={style.emissive}
           emissiveIntensity={style.emissiveIntensity}
-          metalness={isHP && viewMode === 'normal' ? 0.88 : 0.22}
-          roughness={isHP && viewMode === 'normal' ? 0.22 : 0.5}
-          clearcoat={isHP && viewMode === 'normal' ? 0.4 : 0.1}
+          metalness={isHP && viewMode === 'normal' ? 0.88 : isAsus && viewMode === 'normal' ? 0.35 : 0.22}
+          roughness={isHP && viewMode === 'normal' ? 0.22 : isAsus && viewMode === 'normal' ? 0.38 : 0.5}
+          clearcoat={isHP && viewMode === 'normal' ? 0.4 : isAsus && viewMode === 'normal' ? 0.22 : 0.1}
           transparent={style.transparent}
           opacity={style.opacity}
           depthWrite={style.depthWrite}
         />
       </mesh>
+      {/* Asus X550L centered silver ASUS logo plate on outer lid back face */}
+      {isAsus && viewMode === 'normal' && (
+        <mesh position={[0, 0, -d * 0.515]}>
+          <boxGeometry args={[w * 0.22, h * 0.06, 0.05]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.94} roughness={0.18} />
+        </mesh>
+      )}
       {/* Glossy reflective touch glass on HP x360; subtle satin screen on others */}
       <mesh position={[0, -h * 0.01, d * 0.515]}>
         <planeGeometry args={[w * 0.92, h * 0.88]} />

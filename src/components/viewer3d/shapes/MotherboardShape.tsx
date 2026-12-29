@@ -210,14 +210,14 @@ export function MotherboardShape({
             <meshStandardMaterial color="#f8fafc" roughness={0.45} />
           </mesh>
 
-          {/* Left-side I/O ports exact order (-Z rear -> +Z front):
+          {/* Left-side I/O ports exact order from real X550LD REV. 2.0 (-Z rear -> +Z front):
               1. DC Jack barrel (rear-left)
-              2. Exhaust vent gap (aligned to cooler fin stack)
-              3. VGA (D-Sub) - blue bezel + metal shell
-              4. RJ45 (Ethernet) - taller silver shielded port
-              5. HDMI - chamfered silver port
-              6. USB 3.0 - silver shell + blue tongue
-              7. USB 2.0 - silver shell + black tongue
+              2. Wide louvered exhaust vent gap (aligned to cooler fin stack)
+              3. VGA (blue D-Sub)
+              4. HDMI (BEFORE RJ45!)
+              5. RJ45 Ethernet (AFTER HDMI!)
+              6. USB 3.0 (blue tongue)
+              7. USB 3.0 (blue tongue) (DUAL USB 3.0!)
               8. Audio 3.5 mm combo jack */}
           <group position={[-w * 0.48, h * 1.2, 0]}>
             {/* 1. DC Jack barrel (rear-left) */}
@@ -225,8 +225,8 @@ export function MotherboardShape({
               <cylinderGeometry args={[0.42, 0.42, 1.15, 14]} />
               <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.22} />
             </mesh>
-            {/* 3. VGA (D-Sub) - blue recessed bezel */}
-            <group position={[0, h * 0.2, -d * 0.04]}>
+            {/* 3. VGA (blue D-Sub) */}
+            <group position={[0, h * 0.2, -d * 0.06]}>
               <mesh>
                 <boxGeometry args={[1.15, h * 2.2, 2.7]} />
                 <meshStandardMaterial color="#cbd5e1" metalness={0.86} roughness={0.24} />
@@ -236,18 +236,18 @@ export function MotherboardShape({
                 <meshStandardMaterial color="#2563eb" roughness={0.45} />
               </mesh>
             </group>
-            {/* 4. RJ45 (Ethernet) - taller silver shielded port */}
-            <mesh position={[0, h * 0.6, d * 0.12]}>
-              <boxGeometry args={[1.25, h * 3.1, 1.65]} />
-              <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
-            </mesh>
-            {/* 5. HDMI - slim silver port */}
-            <mesh position={[0, -h * 0.05, d * 0.23]}>
+            {/* 4. HDMI (BEFORE RJ45) */}
+            <mesh position={[0, -h * 0.05, d * 0.08]}>
               <boxGeometry args={[1.05, h * 1.5, 1.45]} />
               <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
             </mesh>
-            {/* 6. USB 3.0 - silver shell + blue tongue */}
-            <group position={[0, h * 0.1, d * 0.34]}>
+            {/* 5. RJ45 Ethernet (AFTER HDMI) */}
+            <mesh position={[0, h * 0.6, d * 0.2]}>
+              <boxGeometry args={[1.25, h * 3.1, 1.65]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
+            </mesh>
+            {/* 6. USB 3.0 #1 - silver shell + blue tongue */}
+            <group position={[0, h * 0.1, d * 0.33]}>
               <mesh>
                 <boxGeometry args={[1.15, h * 1.9, 1.45]} />
                 <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
@@ -257,15 +257,15 @@ export function MotherboardShape({
                 <meshStandardMaterial color="#0284c7" roughness={0.4} />
               </mesh>
             </group>
-            {/* 7. USB 2.0 - silver shell + black tongue */}
-            <group position={[0, h * 0.1, d * 0.44]}>
+            {/* 7. USB 3.0 #2 - silver shell + blue tongue */}
+            <group position={[0, h * 0.1, d * 0.43]}>
               <mesh>
                 <boxGeometry args={[1.15, h * 1.9, 1.45]} />
                 <meshStandardMaterial color="#cbd5e1" metalness={0.88} roughness={0.22} />
               </mesh>
               <mesh position={[-0.55, 0.04, 0]}>
                 <boxGeometry args={[0.16, h * 0.65, 1.1]} />
-                <meshStandardMaterial color="#090d16" roughness={0.55} />
+                <meshStandardMaterial color="#0284c7" roughness={0.4} />
               </mesh>
             </group>
             {/* 8. Audio 3.5 mm combo jack */}
@@ -273,6 +273,24 @@ export function MotherboardShape({
               <cylinderGeometry args={[0.3, 0.3, 1.0, 12]} />
               <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.4} />
             </mesh>
+          </group>
+
+          {/* Wi-Fi mini PCIe card mounted next to blower fan (white sticker + twin coaxial antenna pads) */}
+          <group position={[-w * 0.31, h * 0.96, d * 0.1]}>
+            <mesh>
+              <boxGeometry args={[2.6, h * 0.75, 2.8]} />
+              <meshStandardMaterial color="#14532d" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, h * 0.42, 0.15]}>
+              <boxGeometry args={[2.1, 0.04, 1.8]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.6} />
+            </mesh>
+            {[-0.55, 0.55].map((ax, i) => (
+              <mesh key={i} position={[ax, h * 0.46, -1.0]}>
+                <cylinderGeometry args={[0.2, 0.2, 0.1, 10]} />
+                <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.2} />
+              </mesh>
+            ))}
           </group>
 
           {/* Front-left recessed SD card reader slot */}

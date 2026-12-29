@@ -164,6 +164,15 @@ export function CalibrationDrawer({
     onUpdateOverride(activeComponent.id, { size: nextSize });
   };
 
+  const effectiveRotation: Vec3 = activeComponent?.rotationOffset ?? [0, 0, 0];
+
+  const handleRotationChange = (index: 0 | 1 | 2, val: number) => {
+    if (!activeComponent) return;
+    const nextRot: Vec3 = [...effectiveRotation] as Vec3;
+    nextRot[index] = Math.max(-180, Math.min(180, Math.round(val)));
+    onUpdateOverride(activeComponent.id, { rotationOffset: nextRot });
+  };
+
   const buildJsonString = () => {
     const dataset = buildExportableDataset(allOverridesByNotebook);
     return JSON.stringify(dataset, null, 2);
@@ -366,6 +375,50 @@ export function CalibrationDrawer({
                   max={30}
                   colorClass="text-violet-400"
                   onChange={(v) => handleSizeChange(2, v)}
+                />
+              </div>
+
+              {/* Rotation sliders (deg) */}
+              <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                    Rotação (°)
+                  </span>
+                  {baseComponent?.rotationOffset && (
+                    <span className="font-mono text-[9px] text-slate-500">
+                      Orig: [{baseComponent.rotationOffset.join(', ')}]
+                    </span>
+                  )}
+                </div>
+                <p className="text-[10px] leading-snug text-slate-400">
+                  Útil para alinhar eixo de arquivos <code className="font-mono text-cyan-300">.glb</code> gerados por IA
+                </p>
+                <AxisRow
+                  label="RX"
+                  value={effectiveRotation[0]}
+                  min={-180}
+                  max={180}
+                  step={1}
+                  colorClass="text-rose-400"
+                  onChange={(v) => handleRotationChange(0, v)}
+                />
+                <AxisRow
+                  label="RY"
+                  value={effectiveRotation[1]}
+                  min={-180}
+                  max={180}
+                  step={1}
+                  colorClass="text-emerald-400"
+                  onChange={(v) => handleRotationChange(1, v)}
+                />
+                <AxisRow
+                  label="RZ"
+                  value={effectiveRotation[2]}
+                  min={-180}
+                  max={180}
+                  step={1}
+                  colorClass="text-sky-400"
+                  onChange={(v) => handleRotationChange(2, v)}
                 />
               </div>
 

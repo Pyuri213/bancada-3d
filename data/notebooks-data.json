@@ -298,7 +298,8 @@
             "whatItDoes": "É o coração eletrônico que conecta tela, memória, SSD, teclado e carregador.",
             "upgradeText": "Peça fixa; o processador e 4 GB de memória vêm soldados direto nela.",
             "careTip": "Nunca encoste ferramentas metálicas nela com a bateria ou carregador conectados."
-          }
+          },
+          "textureUrl": "/textures/asus-x550l-mobo.webp"
         },
         {
           "id": "x550l-cooling",

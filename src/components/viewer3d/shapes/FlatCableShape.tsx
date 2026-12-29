@@ -20,7 +20,7 @@ export function FlatCableShape({
   const ribbonColor =
     viewMode === 'normal'
       ? isAsusPowerFlat
-        ? '#f472b6'
+        ? '#f8fafc'
         : isAsusLcdFlat
           ? '#111827'
           : '#f8fafc'

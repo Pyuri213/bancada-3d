@@ -203,6 +203,10 @@ export function applyCalibrationOverrides(
         ...component,
         position: override.position ?? component.position,
         size: override.size ?? component.size,
+        rotationOffset:
+          override.rotationOffset !== undefined
+            ? override.rotationOffset
+            : component.rotationOffset,
         dimensionSource: override.dimensionSource ?? component.dimensionSource,
         sourceNote:
           override.sourceNote !== undefined

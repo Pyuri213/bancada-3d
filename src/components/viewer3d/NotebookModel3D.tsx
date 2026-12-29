@@ -564,6 +564,9 @@ function ComponentNode({
   });
 
   const modelUrl = (component as { modelUrl?: string }).modelUrl;
+  const rotationOffset = (
+    component as { rotationOffset?: [number, number, number] }
+  ).rotationOffset;
 
   return (
     <group
@@ -582,6 +585,7 @@ function ComponentNode({
       <HybridModelLoader
         modelUrl={modelUrl}
         targetSize={component.size}
+        rotationOffset={rotationOffset}
         fallback={proceduralContent}
       />
 

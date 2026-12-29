@@ -20,14 +20,14 @@ function getPcbPalette(notebookId: string): PcbPalette {
   switch (notebookId) {
     case 'asus-x550l':
       return {
-        base: '#0e4856',
-        baseDark: '#072a33',
-        trace: '#186a7c',
-        traceBright: '#2c8da2',
-        silkscreen: 'rgba(226, 248, 255, 0.88)',
+        base: '#166534',
+        baseDark: '#14532d',
+        trace: '#1e7e43',
+        traceBright: '#2f9d59',
+        silkscreen: 'rgba(240, 255, 244, 0.92)',
         copper: '#d4a353',
-        label: 'X550LD / X550LA',
-        sublabel: 'REV 2.0  MAIN BOARD',
+        label: 'ASUS X550LD',
+        sublabel: 'MAIN BOARD REV. 2.0  PCB MADE IN CHINA',
       };
     case 'dell-inspiron-5558':
       return {

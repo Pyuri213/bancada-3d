@@ -64,6 +64,7 @@ export interface VideoReference {
 export interface ComponentCalibrationOverride {
   position?: Vec3;
   size?: Vec3;
+  rotationOffset?: Vec3;
   dimensionSource?: DimensionSource;
   sourceNote?: string;
 }
@@ -131,6 +132,7 @@ export interface NotebookComponent {
   friendly?: FriendlyComponentGuide;
   textureUrl?: string;
   modelUrl?: string;
+  rotationOffset?: Vec3;
 }
 
 export interface TestPoint {

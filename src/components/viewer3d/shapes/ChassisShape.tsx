@@ -138,6 +138,7 @@ export function PalmrestShape({
 }: ShapeProps) {
   const [w, h, d] = size;
   const isHP = notebookId === 'hp-elitebook-x360-1030-g3';
+  const isAsus = notebookId === 'asus-x550l';
   const hasKeyboard = component.name.toLowerCase().includes('teclado');
   const hasNumpad =
     notebookId === 'asus-x550l' || notebookId === 'dell-inspiron-5558';
@@ -161,37 +162,43 @@ export function PalmrestShape({
   }, [deckGeo]);
 
   const brushedMap = useMemo(
-    () => (isHP && viewMode === 'normal' ? getBrushedAluminumTexture() : null),
-    [isHP, viewMode]
+    () => ((isHP || isAsus) && viewMode === 'normal' ? getBrushedAluminumTexture() : null),
+    [isHP, isAsus, viewMode]
   );
 
   const finishColor =
-    viewMode === 'normal' ? (isHP ? '#cbd5e1' : '#334155') : style.color;
+    viewMode === 'normal'
+      ? isHP
+        ? '#cbd5e1'
+        : isAsus
+          ? '#b8c2cc'
+          : '#334155'
+      : style.color;
 
   return (
     <group>
       <mesh geometry={deckGeo} castShadow receiveShadow>
         <meshPhysicalMaterial
           map={brushedMap}
-          color={brushedMap ? '#ffffff' : finishColor}
+          color={brushedMap ? (isAsus ? '#c6cfd9' : '#ffffff') : finishColor}
           emissive={style.emissive}
           emissiveIntensity={style.emissiveIntensity}
-          metalness={isHP && viewMode === 'normal' ? 0.86 : 0.16}
-          roughness={isHP && viewMode === 'normal' ? 0.26 : 0.68}
-          clearcoat={isHP && viewMode === 'normal' ? 0.3 : 0.04}
+          metalness={isHP && viewMode === 'normal' ? 0.86 : isAsus && viewMode === 'normal' ? 0.42 : 0.16}
+          roughness={isHP && viewMode === 'normal' ? 0.26 : isAsus && viewMode === 'normal' ? 0.38 : 0.68}
+          clearcoat={isHP && viewMode === 'normal' ? 0.3 : isAsus && viewMode === 'normal' ? 0.18 : 0.04}
           transparent={style.transparent}
           opacity={style.opacity}
           depthWrite={style.depthWrite}
         />
       </mesh>
 
-      {/* Recessed glass/mylar touchpad */}
-      <mesh position={[0, h * 0.52, d * 0.27]}>
+      {/* Recessed glass/mylar touchpad (Asus X550L flush silver shifted slightly left of center) */}
+      <mesh position={[isAsus ? -w * 0.08 : 0, h * 0.52, d * 0.27]}>
         <boxGeometry args={[w * 0.27, 0.04, d * 0.24]} />
         <meshPhysicalMaterial
-          color={isHP ? '#94a3b8' : '#0f172a'}
-          roughness={isHP ? 0.18 : 0.38}
-          metalness={isHP ? 0.45 : 0.18}
+          color={isHP ? '#94a3b8' : isAsus ? '#9aa5b1' : '#0f172a'}
+          roughness={isHP ? 0.18 : isAsus ? 0.34 : 0.38}
+          metalness={isHP ? 0.45 : isAsus ? 0.38 : 0.18}
           clearcoat={isHP ? 0.7 : 0.2}
           transparent={style.transparent}
           opacity={style.opacity}
