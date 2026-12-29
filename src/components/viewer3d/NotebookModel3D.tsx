@@ -11,6 +11,7 @@ interface NotebookModel3DProps {
   explodeFactor: number;
   viewMode: ViewMode;
   selectedComponentId: string | null;
+  removedComponentIds?: string[];
   onSelectComponent: (id: string | null) => void;
 }
 
@@ -449,7 +450,49 @@ interface ComponentNodeProps {
   explodeFactor: number;
   viewMode: ViewMode;
   isSelected: boolean;
+  isRemoved: boolean;
   onSelect: (id: string) => void;
+}
+
+function applyFadeToGroup(
+  group: THREE.Group,
+  fadeFactor: number
+) {
+  const isFading = fadeFactor < 0.995;
+  group.traverse((child) => {
+    const mesh = child as THREE.Mesh | THREE.LineSegments;
+    const mat = mesh.material;
+    if (!mat || Array.isArray(mat)) return;
+
+    const m = mat as THREE.Material & {
+      opacity: number;
+      transparent: boolean;
+      depthWrite: boolean;
+      userData: {
+        baseOpacity?: number;
+        baseTransparent?: boolean;
+        baseDepthWrite?: boolean;
+      };
+    };
+
+    if (isFading) {
+      if (m.userData.baseOpacity === undefined) {
+        m.userData.baseOpacity = m.opacity;
+        m.userData.baseTransparent = m.transparent;
+        m.userData.baseDepthWrite = m.depthWrite;
+      }
+      m.transparent = true;
+      m.depthWrite = false;
+      m.opacity = (m.userData.baseOpacity ?? 1) * fadeFactor;
+    } else if (m.userData.baseOpacity !== undefined) {
+      m.opacity = m.userData.baseOpacity;
+      m.transparent = m.userData.baseTransparent ?? false;
+      m.depthWrite = m.userData.baseDepthWrite ?? true;
+      delete m.userData.baseOpacity;
+      delete m.userData.baseTransparent;
+      delete m.userData.baseDepthWrite;
+    }
+  });
 }
 
 function ComponentNode({
@@ -457,10 +500,15 @@ function ComponentNode({
   explodeFactor,
   viewMode,
   isSelected,
+  isRemoved,
   onSelect,
 }: ComponentNodeProps) {
   const groupRef = useRef<THREE.Group>(null);
   const pulseMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const removalProgressRef = useRef(isRemoved ? 1 : 0);
+  const currentExplodedYRef = useRef(
+    computeExplodedY(component.position[1], component.layer, explodeFactor)
+  );
   const [hovered, setHovered] = useState(false);
 
   const kind = useMemo(() => classifyComponent(component), [component]);
@@ -473,7 +521,14 @@ function ComponentNode({
     [component.id]
   );
 
-  const style = computeVisualStyle(component, viewMode, isSelected, hovered);
+  const style = computeVisualStyle(component, viewMode, isSelected, hovered && !isRemoved);
+
+  useEffect(() => {
+    if (isRemoved && hovered) {
+      setHovered(false);
+      document.body.style.cursor = 'auto';
+    }
+  }, [isRemoved, hovered]);
 
   useEffect(() => {
     return () => {
@@ -484,18 +539,72 @@ function ComponentNode({
   }, [hovered]);
 
   useFrame((state, delta) => {
-    if (groupRef.current) {
-      const targetY = computeExplodedY(
+    const group = groupRef.current;
+    if (group) {
+      const targetExplodedY = computeExplodedY(
         component.position[1],
         component.layer,
         explodeFactor
       );
-      const t = Math.min(1, delta * 9);
-      groupRef.current.position.y = THREE.MathUtils.lerp(
-        groupRef.current.position.y,
-        targetY,
-        t
+      const explodeT = Math.min(1, delta * 9);
+      currentExplodedYRef.current = THREE.MathUtils.lerp(
+        currentExplodedYRef.current,
+        targetExplodedY,
+        explodeT
       );
+
+      // Animate removal progress (0 = installed, 1 = removed)
+      const targetRemoval = isRemoved ? 1 : 0;
+      const prevRemoval = removalProgressRef.current;
+      const removeT = Math.min(1, delta * 5.5);
+      const nextRemoval =
+        Math.abs(targetRemoval - prevRemoval) < 0.002
+          ? targetRemoval
+          : THREE.MathUtils.lerp(prevRemoval, targetRemoval, removeT);
+      removalProgressRef.current = nextRemoval;
+
+      // Compute directional removal offset + subtle tilt
+      let offsetX = 0;
+      let offsetY = 0;
+      let rotX = 0;
+      let rotZ = 0;
+
+      if (component.layer === 0) {
+        // Bottom cover / service panel drops downward
+        offsetY = -9.5 * nextRemoval;
+        rotX = 0.08 * nextRemoval;
+      } else if (kind === 'odd') {
+        // DVD / Caddy slides outward from its bay side
+        const dir = component.position[0] >= 0 ? 1 : -1;
+        offsetX = dir * 16 * nextRemoval;
+        offsetY = 0.8 * nextRemoval;
+        rotZ = -dir * 0.06 * nextRemoval;
+      } else {
+        // Standard internal / upper components lift cleanly upward
+        offsetY = 10.5 * nextRemoval;
+        rotZ = 0.12 * nextRemoval;
+        rotX = -0.06 * nextRemoval;
+      }
+
+      group.position.set(
+        component.position[0] + offsetX,
+        currentExplodedYRef.current + offsetY,
+        component.position[2]
+      );
+      group.rotation.set(rotX, 0, rotZ);
+
+      const isVisible = nextRemoval < 0.99;
+      group.visible = isVisible;
+
+      // Smooth fade-out while animating removal or reinstall
+      if (isVisible) {
+        const fade = Math.max(0, Math.min(1, 1 - nextRemoval));
+        if (Math.abs(nextRemoval - prevRemoval) > 0.0005 || nextRemoval > 0.002) {
+          applyFadeToGroup(group, fade);
+        } else if (prevRemoval > 0.002 && nextRemoval <= 0.002) {
+          applyFadeToGroup(group, 1);
+        }
+      }
     }
 
     if (pulseMatRef.current) {
@@ -516,6 +625,7 @@ function ComponentNode({
   });
 
   const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
+    if (isRemoved || removalProgressRef.current > 0.5) return;
     e.stopPropagation();
     setHovered(true);
     document.body.style.cursor = 'pointer';
@@ -528,6 +638,7 @@ function ComponentNode({
   };
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    if (isRemoved || removalProgressRef.current > 0.5) return;
     e.stopPropagation();
     onSelect(component.id);
   };
@@ -1072,8 +1183,14 @@ export function NotebookModel3D({
   explodeFactor,
   viewMode,
   selectedComponentId,
+  removedComponentIds = [],
   onSelectComponent,
 }: NotebookModel3DProps) {
+  const removedSet = useMemo(
+    () => new Set(removedComponentIds),
+    [removedComponentIds]
+  );
+
   return (
     <group name={`notebook-${notebook.id}`}>
       {notebook.components.map((component) => (
@@ -1083,6 +1200,7 @@ export function NotebookModel3D({
           explodeFactor={explodeFactor}
           viewMode={viewMode}
           isSelected={selectedComponentId === component.id}
+          isRemoved={removedSet.has(component.id)}
           onSelect={onSelectComponent}
         />
       ))}

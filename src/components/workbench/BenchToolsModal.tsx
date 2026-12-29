@@ -56,27 +56,32 @@ export function BenchToolsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Bancada e Ferramentas"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 shadow-2xl shadow-black/80"
+        className="animate-slide-up pb-safe flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-slate-700 bg-slate-950 shadow-2xl shadow-black/80 sm:h-auto sm:max-h-[88vh] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile grab handle */}
+        <div className="flex shrink-0 justify-center pt-2 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-slate-700" />
+        </div>
+
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/80 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-300">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-300">
               <Wrench className="h-4 w-4" />
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-slate-100">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-slate-100">
                 Bancada &amp; Ferramentas — {notebook.name}
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="truncate text-[11px] text-slate-400">
                 Guia prático de instrumentação, medição e segurança
               </p>
             </div>
@@ -84,19 +89,19 @@ export function BenchToolsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
             aria-label="Fechar modal"
           >
             <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
-        {/* Tabs */}
-        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-800 bg-slate-900/50 px-3 py-2">
+        {/* Scrollable Tabs */}
+        <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto border-b border-slate-800 bg-slate-900/50 px-3 py-2">
           <button
             type="button"
             onClick={() => onTabChange('multimeter')}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
               activeTab === 'multimeter'
                 ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-200'
                 : 'border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
@@ -108,7 +113,7 @@ export function BenchToolsModal({
           <button
             type="button"
             onClick={() => onTabChange('power-supply')}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
               activeTab === 'power-supply'
                 ? 'border-amber-500/60 bg-amber-500/15 text-amber-200'
                 : 'border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
@@ -120,7 +125,7 @@ export function BenchToolsModal({
           <button
             type="button"
             onClick={() => onTabChange('usbc-pd')}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
               activeTab === 'usbc-pd'
                 ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
                 : 'border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
@@ -132,7 +137,7 @@ export function BenchToolsModal({
           <button
             type="button"
             onClick={() => onTabChange('bios')}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
               activeTab === 'bios'
                 ? 'border-violet-500/60 bg-violet-500/15 text-violet-200'
                 : 'border-transparent text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
@@ -144,11 +149,11 @@ export function BenchToolsModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 text-xs">
+        <div className="flex-1 overflow-y-auto p-3.5 text-xs sm:p-4">
           {/* MULTIMETER TAB */}
           {activeTab === 'multimeter' && (
             <div className="space-y-4">
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
                   <p className="font-mono text-[10px] font-bold text-cyan-400">
                     DCV 20V
@@ -184,7 +189,7 @@ export function BenchToolsModal({
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-slate-800">
-                <table className="w-full min-w-[680px] border-collapse text-left">
+                <table className="w-full min-w-[660px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-slate-800 bg-slate-900/80 text-[10px] uppercase tracking-wider text-slate-400">
                       <th className="px-3 py-2">Pin</th>
@@ -235,7 +240,7 @@ export function BenchToolsModal({
                               onFocusTestPoint(tp.id);
                               onClose();
                             }}
-                            className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-[10px] font-semibold text-amber-200 hover:border-amber-400 hover:bg-amber-500/25 hover:text-white"
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200 hover:border-amber-400 hover:bg-amber-500/25 hover:text-white lg:min-h-0"
                           >
                             <Crosshair className="h-3 w-3" />
                             Focar
@@ -349,7 +354,7 @@ export function BenchToolsModal({
               {isHP && (
                 <div className="rounded-xl border border-amber-500/50 bg-amber-950/30 p-3.5 text-amber-100">
                   <div className="flex items-center gap-2 font-bold text-amber-300">
-                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
                     Destaque HP EliteBook x360 1030 G3 — 10 Piscadas Âmbar
                   </div>
                   <p className="mt-1.5 leading-relaxed">
@@ -465,14 +470,14 @@ export function BenchToolsModal({
                           [idx]: !prev[idx],
                         }))
                       }
-                      className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-left transition-colors ${
+                      className={`flex min-h-[44px] w-full items-start gap-2.5 rounded-lg border p-2.5 text-left transition-colors ${
                         checked
                           ? 'border-emerald-500/35 bg-emerald-500/10'
                           : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
                       }`}
                     >
                       <span
-                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                        className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border ${
                           checked
                             ? 'border-emerald-500 bg-emerald-500 text-slate-950'
                             : 'border-slate-600 bg-slate-950'

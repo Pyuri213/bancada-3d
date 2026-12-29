@@ -22,6 +22,7 @@ export interface NotebookCanvasProps {
   viewMode: ViewMode;
   selectedComponentId: string | null;
   selectedTestPointId: string | null;
+  removedComponentIds?: string[];
   onSelectComponent: (id: string | null) => void;
   onSelectTestPoint: (id: string | null) => void;
   resetSignal?: number;
@@ -75,17 +76,22 @@ interface SmartCameraControllerProps {
   resetSignal?: number;
 }
 
-function getHeroView(notebook: NotebookModel): {
+function getHeroView(
+  notebook: NotebookModel,
+  aspect: number
+): {
   position: THREE.Vector3;
   target: THREE.Vector3;
 } {
   const { width, depth } = notebook.dimensionsCm;
   const maxDim = Math.max(width, depth);
+  // Pull camera back on portrait/narrow screens so the full notebook stays framed
+  const portraitScale = aspect < 1 ? Math.min(2.15, Math.max(1, 1.08 / aspect)) : 1;
   const target = new THREE.Vector3(0, 6.5, -2.5);
   const position = new THREE.Vector3(
-    maxDim * 0.92,
-    maxDim * 0.72,
-    maxDim * 1.08
+    maxDim * 0.92 * portraitScale,
+    maxDim * 0.72 * portraitScale,
+    maxDim * 1.08 * portraitScale
   );
   return { position, target };
 }
@@ -98,7 +104,7 @@ function SmartCameraController({
   resetSignal,
 }: SmartCameraControllerProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
   const animatingRef = useRef(false);
   const desiredPosRef = useRef(new THREE.Vector3());
@@ -114,7 +120,8 @@ function SmartCameraController({
       resetSignal !== undefined && resetSignal !== prevResetRef.current;
 
     if (isNewNotebook || isReset) {
-      const hero = getHeroView(notebook);
+      const aspect = size.width / Math.max(1, size.height);
+      const hero = getHeroView(notebook, aspect);
       // Adjust Y height gently when exploded so top display stays framed
       const explodeBoost = explodeFactor * 8.5;
       desiredTargetRef.current.set(
@@ -132,7 +139,7 @@ function SmartCameraController({
       prevResetRef.current = resetSignal;
       prevFocusKeyRef.current = '';
     }
-  }, [notebook, resetSignal, explodeFactor]);
+  }, [notebook, resetSignal, explodeFactor, size.width, size.height]);
 
   // Smoothly focus when selecting a test point or component
   useEffect(() => {
@@ -267,6 +274,7 @@ export function NotebookCanvas({
   viewMode,
   selectedComponentId,
   selectedTestPointId,
+  removedComponentIds = [],
   onSelectComponent,
   onSelectTestPoint,
   resetSignal,
@@ -286,7 +294,7 @@ export function NotebookCanvas({
   const modeMeta = VIEW_MODE_META[viewMode];
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-slate-950 select-none">
+    <div className="relative h-full w-full overflow-hidden bg-slate-950 select-none touch-none">
       <WebGLErrorBoundary>
         {contextLost ? (
           <div className="flex h-full w-full items-center justify-center p-6 text-center">
@@ -418,6 +426,7 @@ export function NotebookCanvas({
               explodeFactor={explodeFactor}
               viewMode={viewMode}
               selectedComponentId={selectedComponentId}
+              removedComponentIds={removedComponentIds}
               onSelectComponent={onSelectComponent}
             />
 
@@ -428,6 +437,7 @@ export function NotebookCanvas({
               viewMode={viewMode}
               selectedComponentId={selectedComponentId}
               selectedTestPointId={selectedTestPointId}
+              removedComponentIds={removedComponentIds}
               onSelectTestPoint={onSelectTestPoint}
             />
 
@@ -442,15 +452,15 @@ export function NotebookCanvas({
         )}
       </WebGLErrorBoundary>
 
-      {/* HUD: Top-left View Mode & Legend */}
-      <div className="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5">
+      {/* HUD: Top-left View Mode & Legend (compact on mobile) */}
+      <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-col gap-1 sm:top-3 sm:left-3 sm:gap-1.5">
         <div
-          className={`inline-flex w-fit items-center gap-2 rounded-lg border bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md ${modeMeta.accentClass}`}
+          className={`inline-flex w-fit items-center gap-1.5 rounded-lg border bg-slate-950/85 px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md sm:gap-2 sm:px-2.5 sm:py-1 sm:text-[11px] ${modeMeta.accentClass}`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
           {modeMeta.label}
         </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur-md">
+        <div className="hidden flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur-md sm:flex">
           {modeMeta.legends.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1">
               <span
@@ -464,52 +474,52 @@ export function NotebookCanvas({
       </div>
 
       {/* HUD: Top-right Controls hint */}
-      <div className="pointer-events-none absolute top-3 right-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-md sm:flex">
+      <div className="pointer-events-none absolute top-3 right-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-md md:flex">
         <Compass className="h-3 w-3 text-cyan-400/80" />
         Arraste: girar · Scroll: zoom · Clique: inspecionar
       </div>
 
       {/* HUD: Bottom-left Dimensions */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] text-slate-300 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] text-slate-300 backdrop-blur-md sm:bottom-3 sm:left-3 sm:gap-2 sm:px-2.5 sm:py-1">
         <Box className="h-3 w-3 text-cyan-400" />
         <span>
           {notebook.dimensionsCm.width} × {notebook.dimensionsCm.depth} ×{' '}
           {notebook.dimensionsCm.height} cm
         </span>
-        <span className="text-slate-600">|</span>
-        <span className="text-slate-400">1 un = 1 cm</span>
+        <span className="hidden text-slate-600 sm:inline">|</span>
+        <span className="hidden text-slate-400 sm:inline">1 un = 1 cm</span>
       </div>
 
       {/* HUD: Bottom-right Selected Component / Test Point Readout */}
       {(selectedTestPoint || selectedComponent) && (
-        <div className="pointer-events-none absolute right-3 bottom-3 max-w-xs rounded-lg border border-cyan-500/40 bg-slate-950/88 px-3 py-2 text-right shadow-xl backdrop-blur-md">
+        <div className="pointer-events-none absolute right-2.5 bottom-2.5 max-w-[55vw] rounded-lg border border-cyan-500/40 bg-slate-950/88 px-2.5 py-1.5 text-right shadow-xl backdrop-blur-md sm:right-3 sm:bottom-3 sm:max-w-xs sm:px-3 sm:py-2">
           {selectedTestPoint ? (
             <>
               <div className="flex items-center justify-end gap-1.5">
                 <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
                   {selectedTestPoint.id}
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="hidden text-[10px] text-slate-400 sm:inline">
                   {selectedTestPoint.scale}
                 </span>
               </div>
-              <p className="mt-1 truncate text-xs font-semibold text-slate-100">
+              <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-100 sm:mt-1 sm:text-xs">
                 {selectedTestPoint.name}
               </p>
             </>
           ) : selectedComponent ? (
             <>
-              <div className="flex items-center justify-end gap-1.5 text-[10px] text-slate-400">
+              <div className="flex items-center justify-end gap-1 text-[10px] text-slate-400 sm:gap-1.5">
                 <Layers className="h-3 w-3 text-cyan-400" />
                 <span>
-                  Camada {selectedComponent.layer} ·{' '}
+                  C{selectedComponent.layer} ·{' '}
                   {getSubsystemLabel(selectedComponent.subsystem)}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-xs font-semibold text-slate-100">
+              <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-100 sm:text-xs">
                 {selectedComponent.name}
               </p>
-              <p className="mt-0.5 text-[10px] text-slate-400">
+              <p className="mt-0.5 hidden text-[10px] text-slate-400 sm:block">
                 {getLayerName(selectedComponent.layer)} · Risco{' '}
                 <span className="font-semibold text-slate-200">
                   {getRiskLabel(selectedComponent.riskLevel)}

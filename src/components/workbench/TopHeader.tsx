@@ -12,6 +12,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   X,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import type { NotebookModel } from '@/types/notebook';
 
@@ -29,17 +31,18 @@ export function TopHeader({
   onOpenBenchTools,
 }: TopHeaderProps) {
   const [showHistoryPopover, setShowHistoryPopover] = useState(false);
+  const [showMobileSpecs, setShowMobileSpecs] = useState(false);
 
   const criticalCount = activeNotebook.components.filter(
     (c) => c.riskLevel === 'critical'
   ).length;
 
   return (
-    <header className="relative z-30 shrink-0 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
-      {/* Main row: Brand | Notebook Switcher | Bench Tools Button */}
+    <header className="pt-safe relative z-30 shrink-0 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
+      {/* Main row: Brand | Notebook Switcher | Actions */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 lg:flex-nowrap lg:px-4">
         {/* Brand */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)]">
             <svg
               viewBox="0 0 24 24"
@@ -60,7 +63,7 @@ export function TopHeader({
             <h1 className="text-sm font-bold tracking-tight text-slate-100">
               Bancada <span className="text-cyan-400">3D</span>
             </h1>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+            <p className="hidden text-[10px] font-medium uppercase tracking-wider text-slate-500 sm:block">
               Análise &amp; Manutenção
             </p>
           </div>
@@ -69,7 +72,7 @@ export function TopHeader({
         {/* Fast Switcher Pills */}
         <nav
           aria-label="Selecionar notebook"
-          className="order-3 flex w-full items-center gap-1 overflow-x-auto pb-0.5 lg:order-2 lg:w-auto lg:justify-center lg:pb-0"
+          className="no-scrollbar order-3 flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 lg:order-2 lg:w-auto lg:justify-center lg:pb-0"
         >
           {notebooks.map((nb) => {
             const isActive = nb.id === activeNotebook.id;
@@ -79,7 +82,7 @@ export function TopHeader({
                 key={nb.id}
                 type="button"
                 onClick={() => onSelectNotebook(nb.id)}
-                className={`group flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+                className={`group flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all lg:min-h-0 ${
                   isActive
                     ? 'border-cyan-500/70 bg-cyan-500/15 text-cyan-100 shadow-[0_0_12px_-3px_rgba(6,182,212,0.4)]'
                     : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:bg-slate-900 hover:text-slate-200'
@@ -110,11 +113,31 @@ export function TopHeader({
         </nav>
 
         {/* Actions */}
-        <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
+        <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3 lg:gap-2">
+          {/* Mobile / Tablet compact spec toggle */}
+          <button
+            type="button"
+            onClick={() => setShowMobileSpecs((prev) => !prev)}
+            className={`flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors lg:hidden ${
+              showMobileSpecs
+                ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-200'
+                : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-700'
+            }`}
+            aria-label="Alternar ficha técnica"
+          >
+            <Cpu className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="hidden sm:inline">Specs</span>
+            {showMobileSpecs ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setShowHistoryPopover((prev) => !prev)}
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors lg:min-h-0 ${
               showHistoryPopover
                 ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
                 : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-700 hover:text-slate-100'
@@ -133,17 +156,17 @@ export function TopHeader({
           <button
             type="button"
             onClick={onOpenBenchTools}
-            className="flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition-all hover:border-cyan-400 hover:bg-cyan-500/25 hover:text-white"
+            className="flex min-h-[38px] items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition-all hover:border-cyan-400 hover:bg-cyan-500/25 hover:text-white lg:min-h-0"
           >
             <Wrench className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Bancada &amp; Ferramentas</span>
-            <span className="sm:hidden">Ferramentas</span>
+            <span className="sm:hidden">Ferram.</span>
           </button>
         </div>
       </div>
 
-      {/* Compact Spec Strip */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-800/80 bg-slate-900/50 px-3 py-1.5 text-[11px] text-slate-400 lg:px-4">
+      {/* Desktop Compact Spec Strip (always visible on lg+) */}
+      <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-800/80 bg-slate-900/50 px-4 py-1.5 text-[11px] text-slate-400 lg:flex">
         <span
           className="inline-flex items-center gap-1.5 truncate"
           title={activeNotebook.specs.cpu}
@@ -189,83 +212,122 @@ export function TopHeader({
             {activeNotebook.specs.display}
           </span>
         </span>
-        <span className="ml-auto hidden font-mono text-[10px] text-slate-500 sm:inline">
+        <span className="ml-auto font-mono text-[10px] text-slate-500">
           {activeNotebook.dimensionsCm.width} ×{' '}
           {activeNotebook.dimensionsCm.depth} ×{' '}
           {activeNotebook.dimensionsCm.height} cm
         </span>
       </div>
 
-      {/* History / Pros & Cons Popover */}
-      {showHistoryPopover && (
-        <div className="absolute right-3 top-12 z-50 w-[min(420px,calc(100vw-1.5rem))] rounded-xl border border-slate-700 bg-slate-950/98 p-4 shadow-2xl shadow-black/70">
-          <div className="mb-3 flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-100">
-                {activeNotebook.name}
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                {activeNotebook.subtitle}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowHistoryPopover(false)}
-              className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-              aria-label="Fechar resumo"
-            >
-              <X className="h-4 w-4" />
-            </button>
+      {/* Collapsible Mobile/Tablet Spec Strip */}
+      {showMobileSpecs && (
+        <div className="grid grid-cols-1 gap-1.5 border-t border-slate-800/80 bg-slate-900/85 px-3 py-2 text-[11px] text-slate-300 sm:grid-cols-2 lg:hidden">
+          <div className="flex items-start gap-1.5">
+            <Cpu className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+            <span>{activeNotebook.specs.cpu}</span>
           </div>
-
-          <div className="space-y-3 text-xs">
-            <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-2.5">
-              <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Pontos Positivos
-              </div>
-              <ul className="space-y-1 text-slate-300">
-                {activeNotebook.pros.map((pro, idx) => (
-                  <li key={idx} className="flex gap-1.5">
-                    <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
-                    <span>{pro}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2.5">
-              <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-amber-300">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                Pontos de Atenção &amp; Histórico
-              </div>
-              <ul className="space-y-1 text-slate-300">
-                {activeNotebook.cons.map((con, idx) => (
-                  <li key={idx} className="flex gap-1.5">
-                    <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
-                    <span>{con}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Ferramentas Necessárias
-              </p>
-              <div className="flex flex-wrap gap-1">
-                {activeNotebook.specs.toolsRequired.map((tool) => (
-                  <span
-                    key={tool}
-                    className="rounded border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-200"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
-            </div>
+          <div className="flex items-start gap-1.5">
+            <MemoryStick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" />
+            <span>{activeNotebook.specs.ram}</span>
+          </div>
+          <div className="flex items-start gap-1.5">
+            <HardDrive className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-400" />
+            <span>{activeNotebook.specs.storage}</span>
+          </div>
+          <div className="flex items-start gap-1.5">
+            <Zap className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span className="text-amber-200">{activeNotebook.specs.powerInput}</span>
+          </div>
+          <div className="flex items-start gap-1.5 sm:col-span-2">
+            <Monitor className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <span>
+              {activeNotebook.specs.display} •{' '}
+              <span className="font-mono text-slate-400">
+                {activeNotebook.dimensionsCm.width} ×{' '}
+                {activeNotebook.dimensionsCm.depth} ×{' '}
+                {activeNotebook.dimensionsCm.height} cm
+              </span>
+            </span>
           </div>
         </div>
+      )}
+
+      {/* History / Pros & Cons Popover */}
+      {showHistoryPopover && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+            onClick={() => setShowHistoryPopover(false)}
+          />
+          <div className="absolute right-3 top-12 z-50 w-[min(420px,calc(100vw-1.5rem))] rounded-xl border border-slate-700 bg-slate-950/98 p-4 shadow-2xl shadow-black/70">
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-100">
+                  {activeNotebook.name}
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  {activeNotebook.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHistoryPopover(false)}
+                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                aria-label="Fechar resumo"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] space-y-3 overflow-y-auto text-xs">
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Pontos Positivos
+                </div>
+                <ul className="space-y-1 text-slate-300">
+                  {activeNotebook.pros.map((pro, idx) => (
+                    <li key={idx} className="flex gap-1.5">
+                      <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-emerald-400" />
+                      <span>{pro}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-amber-300">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Pontos de Atenção &amp; Histórico
+                </div>
+                <ul className="space-y-1 text-slate-300">
+                  {activeNotebook.cons.map((con, idx) => (
+                    <li key={idx} className="flex gap-1.5">
+                      <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400" />
+                      <span>{con}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Ferramentas Necessárias
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {activeNotebook.specs.toolsRequired.map((tool) => (
+                    <span
+                      key={tool}
+                      className="rounded border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-200"
+                    >
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </header>
   );

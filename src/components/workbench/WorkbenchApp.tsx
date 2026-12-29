@@ -3,16 +3,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  Box,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Info,
   Layers,
   SlidersHorizontal,
+  Stethoscope,
+  Wrench,
 } from 'lucide-react';
 import { notebooks } from '@/lib/data';
 import {
   loadChecklistProgress,
   loadMeasurementNotes,
+  loadRemovedComponents,
   resetChecklistProgress,
+  resetRemovedComponents,
+  saveRemovedComponents,
   setMeasurementNote,
   toggleChecklistStep,
 } from '@/lib/storage';
@@ -59,6 +67,8 @@ const NotebookCanvas = dynamic(
   }
 );
 
+type MobileDrawer = 'none' | 'left' | 'right';
+
 export function WorkbenchApp() {
   const [activeNotebookId, setActiveNotebookId] = useState<string>(
     notebooks[0]?.id ?? 'asus-x550l'
@@ -76,6 +86,7 @@ export function WorkbenchApp() {
   const [sidebarTab, setSidebarTab] = useState<LeftSidebarTab>('parts');
   const [leftOpen, setLeftOpen] = useState<boolean>(true);
   const [rightOpen, setRightOpen] = useState<boolean>(true);
+  const [mobileDrawer, setMobileDrawer] = useState<MobileDrawer>('none');
 
   const [toolsModalOpen, setToolsModalOpen] = useState<boolean>(false);
   const [toolsModalTab, setToolsModalTab] =
@@ -84,6 +95,7 @@ export function WorkbenchApp() {
   const [checklistProgress, setChecklistProgress] =
     useState<ChecklistProgressMap>({});
   const [measurements, setMeasurements] = useState<MeasurementNotesMap>({});
+  const [removedComponentIds, setRemovedComponentIds] = useState<string[]>([]);
 
   const activeNotebook = useMemo(
     () =>
@@ -95,12 +107,17 @@ export function WorkbenchApp() {
   useEffect(() => {
     setChecklistProgress(loadChecklistProgress(activeNotebook.id));
     setMeasurements(loadMeasurementNotes(activeNotebook.id));
+    setRemovedComponentIds(loadRemovedComponents(activeNotebook.id));
   }, [activeNotebook.id]);
+
+  const isMobileViewport = () =>
+    typeof window !== 'undefined' && window.innerWidth < 1024;
 
   const handleSelectNotebook = useCallback((id: string) => {
     setActiveNotebookId(id);
     setSelectedComponentId(null);
     setSelectedTestPointId(null);
+    setMobileDrawer('none');
     setResetSignal((s) => s + 1);
   }, []);
 
@@ -109,6 +126,10 @@ export function WorkbenchApp() {
     if (id) {
       setSelectedTestPointId(null);
       setRightOpen(true);
+      if (isMobileViewport()) {
+        // Close left drawer so user sees the 3D focus; keep/open right only via dock tap if coming from canvas
+        setMobileDrawer((prev) => (prev === 'left' ? 'none' : 'right'));
+      }
     }
   }, []);
 
@@ -117,6 +138,9 @@ export function WorkbenchApp() {
     if (id) {
       setSelectedComponentId(null);
       setRightOpen(true);
+      if (isMobileViewport()) {
+        setMobileDrawer('right');
+      }
     }
   }, []);
 
@@ -125,6 +149,9 @@ export function WorkbenchApp() {
     setSelectedComponentId(null);
     setSelectedTestPointId(testPointId);
     setRightOpen(true);
+    if (isMobileViewport()) {
+      setMobileDrawer('none');
+    }
   }, []);
 
   const handleClearSelection = useCallback(() => {
@@ -138,6 +165,7 @@ export function WorkbenchApp() {
 
   const handleOpenBenchTools = useCallback((tab?: BenchToolsModalTab) => {
     if (tab) setToolsModalTab(tab);
+    setMobileDrawer('none');
     setToolsModalOpen(true);
   }, []);
 
@@ -167,6 +195,29 @@ export function WorkbenchApp() {
     [activeNotebook.id]
   );
 
+  const handleToggleRemoveComponent = useCallback(
+    (componentId: string) => {
+      setRemovedComponentIds((prev) => {
+        const exists = prev.includes(componentId);
+        const next = exists
+          ? prev.filter((id) => id !== componentId)
+          : [...prev, componentId];
+        saveRemovedComponents(activeNotebook.id, next);
+        return next;
+      });
+      if (isMobileViewport()) {
+        // Close mobile drawer so the technician immediately sees the removal/reinstall animation in 3D
+        setMobileDrawer('none');
+      }
+    },
+    [activeNotebook.id]
+  );
+
+  const handleRestoreAllComponents = useCallback(() => {
+    resetRemovedComponents(activeNotebook.id);
+    setRemovedComponentIds([]);
+  }, [activeNotebook.id]);
+
   // Keyboard shortcuts (ignored when typing inside inputs/textareas/selects)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -181,6 +232,8 @@ export function WorkbenchApp() {
       if (e.key === 'Escape') {
         if (toolsModalOpen) {
           setToolsModalOpen(false);
+        } else if (mobileDrawer !== 'none') {
+          setMobileDrawer('none');
         } else {
           handleClearSelection();
         }
@@ -216,7 +269,7 @@ export function WorkbenchApp() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toolsModalOpen, handleClearSelection]);
+  }, [toolsModalOpen, mobileDrawer, handleClearSelection]);
 
   const selectedComponent = useMemo(
     () =>
@@ -239,8 +292,17 @@ export function WorkbenchApp() {
     [activeNotebook.components]
   );
 
+  const hasActiveSelection = Boolean(selectedComponent || selectedTestPoint);
+
+  const openMobileLeftTab = (tab: LeftSidebarTab) => {
+    setSidebarTab(tab);
+    setMobileDrawer((prev) =>
+      prev === 'left' && sidebarTab === tab ? 'none' : 'left'
+    );
+  };
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
       <TopHeader
         notebooks={notebooks}
         activeNotebook={activeNotebook}
@@ -248,12 +310,12 @@ export function WorkbenchApp() {
         onOpenBenchTools={() => handleOpenBenchTools('multimeter')}
       />
 
-      {/* Main 3-Column Workbench */}
+      {/* Main Workbench Area */}
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Sidebar */}
+        {/* Desktop Left Sidebar (lg+) */}
         <div
-          className={`relative z-20 h-full shrink-0 transition-all duration-200 ${
-            leftOpen ? 'w-[280px] xl:w-[300px]' : 'w-0 overflow-hidden'
+          className={`relative z-20 hidden h-full shrink-0 transition-all duration-200 lg:block ${
+            leftOpen ? 'w-[290px] xl:w-[310px]' : 'w-0 overflow-hidden'
           }`}
         >
           <LeftSidebar
@@ -266,16 +328,19 @@ export function WorkbenchApp() {
             checklistProgress={checklistProgress}
             onToggleChecklistStep={handleToggleChecklistStep}
             onResetChecklist={handleResetChecklist}
+            removedComponentIds={removedComponentIds}
+            onToggleRemoveComponent={handleToggleRemoveComponent}
+            onRestoreAllComponents={handleRestoreAllComponents}
           />
         </div>
 
         {/* Center 3D Viewport */}
         <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-          {/* Left Collapse Toggle (anchored to viewport left edge) */}
+          {/* Desktop Left Collapse Toggle */}
           <button
             type="button"
             onClick={() => setLeftOpen((o) => !o)}
-            className="absolute left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-md border border-l-0 border-slate-700 bg-slate-900/90 px-0.5 py-3 text-slate-400 shadow-lg transition-colors hover:bg-slate-800 hover:text-cyan-300"
+            className="absolute left-0 top-1/2 z-30 hidden -translate-y-1/2 rounded-r-md border border-l-0 border-slate-700 bg-slate-900/90 px-0.5 py-3 text-slate-400 shadow-lg transition-colors hover:bg-slate-800 hover:text-cyan-300 lg:block"
             title={leftOpen ? 'Recolher painel esquerdo' : 'Abrir painel esquerdo'}
             aria-label={leftOpen ? 'Recolher painel esquerdo' : 'Abrir painel esquerdo'}
           >
@@ -286,11 +351,11 @@ export function WorkbenchApp() {
             )}
           </button>
 
-          {/* Right Collapse Toggle (anchored to viewport right edge) */}
+          {/* Desktop Right Collapse Toggle */}
           <button
             type="button"
             onClick={() => setRightOpen((o) => !o)}
-            className="absolute right-0 top-1/2 z-30 -translate-y-1/2 rounded-l-md border border-r-0 border-slate-700 bg-slate-900/90 px-0.5 py-3 text-slate-400 shadow-lg transition-colors hover:bg-slate-800 hover:text-cyan-300"
+            className="absolute right-0 top-1/2 z-30 hidden -translate-y-1/2 rounded-l-md border border-r-0 border-slate-700 bg-slate-900/90 px-0.5 py-3 text-slate-400 shadow-lg transition-colors hover:bg-slate-800 hover:text-cyan-300 lg:block"
             title={rightOpen ? 'Recolher inspetor' : 'Abrir inspetor'}
             aria-label={rightOpen ? 'Recolher inspetor' : 'Abrir inspetor'}
           >
@@ -311,10 +376,11 @@ export function WorkbenchApp() {
               onSelectComponent={handleSelectComponent}
               onSelectTestPoint={handleSelectTestPoint}
               resetSignal={resetSignal}
+              removedComponentIds={removedComponentIds}
             />
 
-            {/* Compact Keyboard Hints */}
-            <div className="pointer-events-none absolute right-3 top-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-sm md:flex">
+            {/* Compact Keyboard Hints (Desktop only) */}
+            <div className="pointer-events-none absolute right-3 top-3 hidden items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1 text-[10px] text-slate-400 backdrop-blur-sm lg:flex">
               <SlidersHorizontal className="h-3 w-3 text-cyan-400" />
               <span>
                 <kbd className="rounded bg-slate-800 px-1 py-px font-mono text-slate-200">
@@ -349,13 +415,15 @@ export function WorkbenchApp() {
               onResetCamera={handleResetCamera}
               testPointCount={activeNotebook.testPoints.length}
               criticalComponentCount={criticalComponentCount}
+              removedCount={removedComponentIds.length}
+              onRestoreAllComponents={handleRestoreAllComponents}
             />
           </div>
         </section>
 
-        {/* Right Inspector Panel */}
+        {/* Desktop Right Inspector Panel (lg+) */}
         <div
-          className={`relative z-20 h-full shrink-0 transition-all duration-200 ${
+          className={`relative z-20 hidden h-full shrink-0 transition-all duration-200 lg:block ${
             rightOpen ? 'w-[300px] xl:w-[320px]' : 'w-0 overflow-hidden'
           }`}
         >
@@ -369,9 +437,152 @@ export function WorkbenchApp() {
             onFocusTestPoint={handleFocusTestPoint}
             onSelectComponent={handleSelectComponent}
             onOpenBenchTools={handleOpenBenchTools}
+            removedComponentIds={removedComponentIds}
+            onToggleRemoveComponent={handleToggleRemoveComponent}
           />
         </div>
+
+        {/* Mobile / Tablet Slide-Over Drawers (< lg) */}
+        {mobileDrawer !== 'none' && (
+          <div
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] lg:hidden"
+            onClick={() => setMobileDrawer('none')}
+          />
+        )}
+
+        {mobileDrawer === 'left' && (
+          <div className="animate-slide-in-left fixed inset-y-0 left-0 z-50 w-[min(360px,90vw)] shadow-2xl shadow-black/80 lg:hidden">
+            <LeftSidebar
+              notebook={activeNotebook}
+              activeTab={sidebarTab}
+              onTabChange={setSidebarTab}
+              selectedComponentId={selectedComponentId}
+              onSelectComponent={handleSelectComponent}
+              onFocusTestPoint={handleFocusTestPoint}
+              checklistProgress={checklistProgress}
+              onToggleChecklistStep={handleToggleChecklistStep}
+              onResetChecklist={handleResetChecklist}
+              removedComponentIds={removedComponentIds}
+              onToggleRemoveComponent={handleToggleRemoveComponent}
+              onRestoreAllComponents={handleRestoreAllComponents}
+              onCloseMobile={() => setMobileDrawer('none')}
+            />
+          </div>
+        )}
+
+        {mobileDrawer === 'right' && (
+          <div className="animate-slide-in-right fixed inset-y-0 right-0 z-50 w-[min(360px,90vw)] shadow-2xl shadow-black/80 lg:hidden">
+            <ComponentInspectorPanel
+              notebook={activeNotebook}
+              selectedComponent={selectedComponent}
+              selectedTestPoint={selectedTestPoint}
+              measurements={measurements}
+              onSaveMeasurement={handleSaveMeasurement}
+              onClearSelection={handleClearSelection}
+              onFocusTestPoint={handleFocusTestPoint}
+              onSelectComponent={handleSelectComponent}
+              onOpenBenchTools={handleOpenBenchTools}
+              removedComponentIds={removedComponentIds}
+              onToggleRemoveComponent={handleToggleRemoveComponent}
+              onCloseMobile={() => setMobileDrawer('none')}
+            />
+          </div>
+        )}
       </main>
+
+      {/* Mobile / Tablet Bottom Navigation Dock (< lg) */}
+      <nav
+        aria-label="Navegação da bancada"
+        className="pb-safe z-30 grid shrink-0 grid-cols-6 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md lg:hidden"
+      >
+        <button
+          type="button"
+          onClick={() => setMobileDrawer('none')}
+          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            mobileDrawer === 'none' && !toolsModalOpen
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Box className="h-4.5 w-4.5" />
+          <span>3D</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openMobileLeftTab('parts')}
+          className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            mobileDrawer === 'left' && sidebarTab === 'parts'
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Layers className="h-4.5 w-4.5" />
+          <span>Peças</span>
+          {removedComponentIds.length > 0 && (
+            <span className="absolute right-2 top-1.5 rounded-full bg-amber-500 px-1 text-[9px] font-bold leading-tight text-slate-950">
+              {removedComponentIds.length}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openMobileLeftTab('checklist')}
+          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            mobileDrawer === 'left' && sidebarTab === 'checklist'
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <CheckSquare className="h-4.5 w-4.5" />
+          <span>Checklist</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openMobileLeftTab('diagnostics')}
+          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            mobileDrawer === 'left' && sidebarTab === 'diagnostics'
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Stethoscope className="h-4.5 w-4.5" />
+          <span>Diagnóst.</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setMobileDrawer((prev) => (prev === 'right' ? 'none' : 'right'))
+          }
+          className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            mobileDrawer === 'right'
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Info className="h-4.5 w-4.5" />
+          <span>Inspeção</span>
+          {hasActiveSelection && (
+            <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-cyan-400" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleOpenBenchTools('multimeter')}
+          className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium transition-colors ${
+            toolsModalOpen
+              ? 'text-cyan-300'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Wrench className="h-4.5 w-4.5" />
+          <span>Ferram.</span>
+        </button>
+      </nav>
 
       <BenchToolsModal
         open={toolsModalOpen}

@@ -138,3 +138,30 @@ export function loadNotebookSavedState(
     measurements: loadMeasurementNotes(notebookId),
   };
 }
+
+function getRemovedComponentsKey(notebookId: string): string {
+  return `${STORAGE_PREFIX}:removed:${notebookId}`;
+}
+
+export function loadRemovedComponents(notebookId: string): string[] {
+  const data = safeReadJson<unknown>(getRemovedComponentsKey(notebookId), []);
+  if (!Array.isArray(data)) return [];
+  return data.filter((id): id is string => typeof id === 'string');
+}
+
+export function saveRemovedComponents(
+  notebookId: string,
+  componentIds: string[]
+): void {
+  const unique = Array.from(new Set(componentIds));
+  safeWriteJson(getRemovedComponentsKey(notebookId), unique);
+}
+
+export function resetRemovedComponents(notebookId: string): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(getRemovedComponentsKey(notebookId));
+  } catch {
+    // Ignore storage errors
+  }
+}

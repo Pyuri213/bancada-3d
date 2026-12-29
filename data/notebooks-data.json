@@ -167,8 +167,8 @@
             3
           ],
           "size": [
-            6.8,
-            0.3,
+            6.76,
+            0.2,
             3
           ],
           "partNumbers": [
@@ -340,7 +340,7 @@
           "position": [
             0,
             2.1,
-            0.5
+            0.1
           ],
           "size": [
             37.6,
@@ -362,7 +362,7 @@
           "position": [
             0,
             2.6,
-            -12
+            -11.5
           ],
           "size": [
             30,
@@ -384,12 +384,12 @@
           "position": [
             -11,
             2.7,
-            -11.5
+            -6.5
           ],
           "size": [
             1.5,
             0.3,
-            14
+            11
           ],
           "partNumbers": [
             "1422-01M6000 (40 pinos HD)",
@@ -642,9 +642,9 @@
             2.5
           ],
           "size": [
-            7,
-            0.6,
-            6.5
+            6.76,
+            0.4,
+            6.2
           ],
           "partNumbers": [
             "PC3L-12800S DDR3L 1.35V (até 2x 8 GB)"
@@ -749,7 +749,7 @@
           "position": [
             -17.5,
             1.4,
-            -8.5
+            -7.8
           ],
           "size": [
             2,
@@ -795,7 +795,7 @@
           "position": [
             0,
             2,
-            0.5
+            0.1
           ],
           "size": [
             37.6,
@@ -839,12 +839,12 @@
           "position": [
             -10.5,
             2.7,
-            -12
+            -6.8
           ],
           "size": [
             1.5,
             0.3,
-            14
+            11.5
           ],
           "partNumbers": [
             "DC02002BZ00 / 0WNXWK (Touch)",
@@ -1071,7 +1071,7 @@
           "position": [
             0,
             1,
-            -9.5
+            -9
           ],
           "size": [
             20.5,
@@ -1096,9 +1096,9 @@
             3
           ],
           "size": [
-            6.8,
-            0.6,
-            6.5
+            6.76,
+            0.4,
+            6.2
           ],
           "partNumbers": [
             "DDR3 1066MHz 1.5V (2x 4 GB)"
@@ -1334,7 +1334,7 @@
           "expectedOk": "19.5V a 20.5V",
           "faultIndication": "0V ou queda brusca indicando curto primário",
           "position": [
-            -15,
+            -13,
             1.9,
             -8
           ]
@@ -1566,7 +1566,7 @@
           "layer": 2,
           "subsystem": "power",
           "position": [
-            14.8,
+            14.65,
             0.8,
             -5.5
           ],
@@ -1640,7 +1640,7 @@
           "expectedOk": "Sobe de 5.0V para 20.0V (0.5A a 3.0A)",
           "faultIndication": "Travado em 5V / 0.00A ou 10 piscadas âmbar (fazer Hard Reset 40s)",
           "position": [
-            14.8,
+            14.65,
             1.15,
             -5.5
           ]

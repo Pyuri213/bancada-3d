@@ -13,6 +13,7 @@ interface TestPointPinsProps {
   viewMode: ViewMode;
   selectedComponentId: string | null;
   selectedTestPointId: string | null;
+  removedComponentIds?: string[];
   onSelectTestPoint: (id: string | null) => void;
 }
 
@@ -169,8 +170,14 @@ export function TestPointPins({
   viewMode,
   selectedComponentId,
   selectedTestPointId,
+  removedComponentIds = [],
   onSelectTestPoint,
 }: TestPointPinsProps) {
+  const removedSet = useMemo(
+    () => new Set(removedComponentIds),
+    [removedComponentIds]
+  );
+
   const componentLayerMap = useMemo(() => {
     const map = new Map<string, number>();
     for (const c of notebook.components) {
@@ -180,12 +187,21 @@ export function TestPointPins({
   }, [notebook.components]);
 
   const visibleTestPoints = useMemo(() => {
-    if (viewMode === 'testpoints') return notebook.testPoints;
-    return notebook.testPoints.filter(
+    const installedPoints = notebook.testPoints.filter(
+      (tp) => !removedSet.has(tp.componentId)
+    );
+    if (viewMode === 'testpoints') return installedPoints;
+    return installedPoints.filter(
       (tp) =>
         tp.id === selectedTestPointId || tp.componentId === selectedComponentId
     );
-  }, [notebook.testPoints, viewMode, selectedTestPointId, selectedComponentId]);
+  }, [
+    notebook.testPoints,
+    removedSet,
+    viewMode,
+    selectedTestPointId,
+    selectedComponentId,
+  ]);
 
   if (visibleTestPoints.length === 0) return null;
 

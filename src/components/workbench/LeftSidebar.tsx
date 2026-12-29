@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import {
   CheckSquare,
   Layers,
+  PackageMinus,
+  RotateCcw,
   Search,
   Stethoscope,
   X,
@@ -36,6 +38,10 @@ interface LeftSidebarProps {
   checklistProgress: ChecklistProgressMap;
   onToggleChecklistStep: (stepNumber: number) => void;
   onResetChecklist: () => void;
+  removedComponentIds: string[];
+  onToggleRemoveComponent: (componentId: string) => void;
+  onRestoreAllComponents: () => void;
+  onCloseMobile?: () => void;
 }
 
 const LAYERS: LayerIndex[] = [0, 1, 2, 3, 4];
@@ -58,9 +64,18 @@ export function LeftSidebar({
   checklistProgress,
   onToggleChecklistStep,
   onResetChecklist,
+  removedComponentIds,
+  onToggleRemoveComponent,
+  onRestoreAllComponents,
+  onCloseMobile,
 }: LeftSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState<RiskLevel | 'all'>('all');
+
+  const removedSet = useMemo(
+    () => new Set(removedComponentIds),
+    [removedComponentIds]
+  );
 
   const checklistDoneCount = notebook.disassemblyChecklist.filter((s) =>
     Boolean(checklistProgress[String(s.step)])
@@ -90,13 +105,30 @@ export function LeftSidebar({
   );
 
   return (
-    <aside className="flex h-full w-full flex-col border-r border-slate-800 bg-slate-950/90">
+    <aside className="flex h-full w-full flex-col border-r border-slate-800 bg-slate-950/95">
+      {/* Mobile Header with close button */}
+      {onCloseMobile && (
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/80 px-3 py-2 lg:hidden">
+          <span className="text-xs font-semibold text-slate-100">
+            {notebook.name}
+          </span>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-white"
+            aria-label="Fechar painel"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Sidebar Tabs */}
       <div className="grid shrink-0 grid-cols-3 border-b border-slate-800 bg-slate-900/60 p-1">
         <button
           type="button"
           onClick={() => onTabChange('parts')}
-          className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
             activeTab === 'parts'
               ? 'bg-slate-800 text-cyan-300 shadow-sm'
               : 'text-slate-400 hover:text-slate-200'
@@ -109,7 +141,7 @@ export function LeftSidebar({
         <button
           type="button"
           onClick={() => onTabChange('checklist')}
-          className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
             activeTab === 'checklist'
               ? 'bg-slate-800 text-cyan-300 shadow-sm'
               : 'text-slate-400 hover:text-slate-200'
@@ -125,7 +157,7 @@ export function LeftSidebar({
         <button
           type="button"
           onClick={() => onTabChange('diagnostics')}
-          className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors lg:min-h-0 ${
             activeTab === 'diagnostics'
               ? 'bg-slate-800 text-cyan-300 shadow-sm'
               : 'text-slate-400 hover:text-slate-200'
@@ -140,6 +172,26 @@ export function LeftSidebar({
       <div className="min-h-0 flex-1 overflow-hidden">
         {activeTab === 'parts' && (
           <div className="flex h-full flex-col">
+            {/* Restore All Banner when any component is removed */}
+            {removedComponentIds.length > 0 && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-amber-500/35 bg-amber-950/35 px-3 py-2">
+                <span className="text-[11px] font-medium text-amber-200">
+                  <strong>{removedComponentIds.length}</strong>{' '}
+                  {removedComponentIds.length === 1
+                    ? 'peça removida'
+                    : 'peças removidas'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onRestoreAllComponents}
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition-colors hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white lg:min-h-0"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Restaurar todas ({removedComponentIds.length})
+                </button>
+              </div>
+            )}
+
             {/* Search & Risk Filter */}
             <div className="shrink-0 space-y-2 border-b border-slate-800/80 p-2.5">
               <div className="relative">
@@ -149,7 +201,7 @@ export function LeftSidebar({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar peça, part number..."
-                  className="w-full rounded-lg border border-slate-800 bg-slate-900 py-1.5 pl-8 pr-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2 pl-8 pr-7 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500/60 focus:outline-none lg:py-1.5"
                 />
                 {searchQuery && (
                   <button
@@ -208,53 +260,100 @@ export function LeftSidebar({
                     <div className="space-y-1">
                       {items.map((comp) => {
                         const isSelected = comp.id === selectedComponentId;
+                        const isRemoved = removedSet.has(comp.id);
                         const subColor = getSubsystemColor(comp.subsystem);
                         const riskColor = getRiskColor(comp.riskLevel);
                         return (
-                          <button
+                          <div
                             key={comp.id}
-                            type="button"
-                            onClick={() => onSelectComponent(comp.id)}
-                            className={`flex w-full items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-all ${
+                            className={`flex items-center gap-1 rounded-lg border transition-all ${
                               isSelected
-                                ? 'border-cyan-500/70 bg-cyan-500/12 text-white shadow-[inset_0_0_0_1px_rgba(6,182,212,0.2)]'
-                                : 'border-slate-800/80 bg-slate-900/50 text-slate-300 hover:border-slate-700 hover:bg-slate-900 hover:text-slate-100'
+                                ? 'border-cyan-500/70 bg-cyan-500/12 shadow-[inset_0_0_0_1px_rgba(6,182,212,0.2)]'
+                                : isRemoved
+                                ? 'border-dashed border-slate-800 bg-slate-950/60 opacity-70 hover:border-slate-700'
+                                : 'border-slate-800/80 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-900'
                             }`}
                           >
-                            <span
-                              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                              style={{ backgroundColor: subColor }}
-                              title={getSubsystemLabel(comp.subsystem)}
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-start justify-between gap-1.5">
-                                <span className="text-xs font-medium leading-snug">
-                                  {comp.name}
-                                </span>
-                                <span
-                                  className="mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
-                                  style={{
-                                    color: riskColor,
-                                    backgroundColor: `${riskColor}1f`,
-                                    border: `1px solid ${riskColor}44`,
-                                  }}
-                                >
-                                  {getRiskLabel(comp.riskLevel)}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-500">
-                                <span>{getSubsystemLabel(comp.subsystem)}</span>
-                                {comp.upgradeable && (
-                                  <>
-                                    <span>•</span>
-                                    <span className="text-emerald-400/90">
-                                      Modular
+                            <button
+                              type="button"
+                              onClick={() => onSelectComponent(comp.id)}
+                              className="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-2 text-left"
+                            >
+                              <span
+                                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                                  isRemoved ? 'opacity-40' : ''
+                                }`}
+                                style={{ backgroundColor: subColor }}
+                                title={getSubsystemLabel(comp.subsystem)}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-1.5">
+                                  <span
+                                    className={`text-xs font-medium leading-snug ${
+                                      isRemoved
+                                        ? 'text-slate-500 line-through decoration-slate-600'
+                                        : isSelected
+                                        ? 'text-white'
+                                        : 'text-slate-200'
+                                    }`}
+                                  >
+                                    {comp.name}
+                                  </span>
+                                  {isRemoved ? (
+                                    <span className="mt-0.5 shrink-0 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-300">
+                                      Removida
                                     </span>
-                                  </>
-                                )}
+                                  ) : (
+                                    <span
+                                      className="mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
+                                      style={{
+                                        color: riskColor,
+                                        backgroundColor: `${riskColor}1f`,
+                                        border: `1px solid ${riskColor}44`,
+                                      }}
+                                    >
+                                      {getRiskLabel(comp.riskLevel)}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-500">
+                                  <span>{getSubsystemLabel(comp.subsystem)}</span>
+                                  {comp.upgradeable && !isRemoved && (
+                                    <>
+                                      <span>•</span>
+                                      <span className="text-emerald-400/90">
+                                        Modular
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </button>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onToggleRemoveComponent(comp.id)}
+                              className={`mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors lg:h-7 lg:w-7 ${
+                                isRemoved
+                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white'
+                                  : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300'
+                              }`}
+                              title={
+                                isRemoved ? 'Reinstalar peça' : 'Remover peça'
+                              }
+                              aria-label={
+                                isRemoved
+                                  ? `Reinstalar ${comp.name}`
+                                  : `Remover ${comp.name}`
+                              }
+                            >
+                              {isRemoved ? (
+                                <RotateCcw className="h-3.5 w-3.5" />
+                              ) : (
+                                <PackageMinus className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
                         );
                       })}
                     </div>
