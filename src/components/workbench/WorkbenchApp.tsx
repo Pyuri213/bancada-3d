@@ -13,19 +13,24 @@ import {
   Stethoscope,
   Wrench,
 } from 'lucide-react';
-import { notebooks } from '@/lib/data';
+import { applyCalibrationOverrides, notebooks } from '@/lib/data';
 import {
+  loadCalibrationOverrides,
   loadChecklistProgress,
   loadMeasurementNotes,
   loadRemovedComponents,
+  resetCalibrationOverrides,
   resetChecklistProgress,
   resetRemovedComponents,
+  saveCalibrationOverrides,
   saveRemovedComponents,
   setMeasurementNote,
   toggleChecklistStep,
 } from '@/lib/storage';
 import type {
+  CalibrationOverridesMap,
   ChecklistProgressMap,
+  ComponentCalibrationOverride,
   MeasurementNotesMap,
   ViewMode,
 } from '@/types/notebook';
@@ -37,6 +42,7 @@ import {
   BenchToolsModal,
   type BenchToolsModalTab,
 } from './BenchToolsModal';
+import { CalibrationDrawer } from './CalibrationDrawer';
 
 function CanvasLoadingSkeleton() {
   return (
@@ -91,24 +97,51 @@ export function WorkbenchApp() {
   const [toolsModalOpen, setToolsModalOpen] = useState<boolean>(false);
   const [toolsModalTab, setToolsModalTab] =
     useState<BenchToolsModalTab>('multimeter');
+  const [calibrationOpen, setCalibrationOpen] = useState<boolean>(false);
 
   const [checklistProgress, setChecklistProgress] =
     useState<ChecklistProgressMap>({});
   const [measurements, setMeasurements] = useState<MeasurementNotesMap>({});
   const [removedComponentIds, setRemovedComponentIds] = useState<string[]>([]);
+  const [calibrationOverridesByNotebook, setCalibrationOverridesByNotebook] =
+    useState<Record<string, CalibrationOverridesMap>>({});
 
-  const activeNotebook = useMemo(
+  const baseNotebook = useMemo(
     () =>
       notebooks.find((nb) => nb.id === activeNotebookId) ?? notebooks[0],
     [activeNotebookId]
   );
 
-  // Hydrate persisted state cleanly on client after mount / notebook change
+  // Hydrate all calibration overrides once on client mount (for full JSON export)
   useEffect(() => {
-    setChecklistProgress(loadChecklistProgress(activeNotebook.id));
-    setMeasurements(loadMeasurementNotes(activeNotebook.id));
-    setRemovedComponentIds(loadRemovedComponents(activeNotebook.id));
-  }, [activeNotebook.id]);
+    const initial: Record<string, CalibrationOverridesMap> = {};
+    for (const nb of notebooks) {
+      const saved = loadCalibrationOverrides(nb.id);
+      if (Object.keys(saved).length > 0) {
+        initial[nb.id] = saved;
+      }
+    }
+    setCalibrationOverridesByNotebook(initial);
+  }, []);
+
+  // Hydrate per-notebook persisted state on mount / notebook change
+  useEffect(() => {
+    setChecklistProgress(loadChecklistProgress(baseNotebook.id));
+    setMeasurements(loadMeasurementNotes(baseNotebook.id));
+    setRemovedComponentIds(loadRemovedComponents(baseNotebook.id));
+  }, [baseNotebook.id]);
+
+  const activeOverrides = useMemo(
+    () => calibrationOverridesByNotebook[baseNotebook.id] ?? {},
+    [calibrationOverridesByNotebook, baseNotebook.id]
+  );
+
+  const activeNotebook = useMemo(
+    () => applyCalibrationOverrides(baseNotebook, activeOverrides),
+    [baseNotebook, activeOverrides]
+  );
+
+  const activeCalibrationCount = Object.keys(activeOverrides).length;
 
   const isMobileViewport = () =>
     typeof window !== 'undefined' && window.innerWidth < 1024;
@@ -218,6 +251,62 @@ export function WorkbenchApp() {
     setRemovedComponentIds([]);
   }, [activeNotebook.id]);
 
+  const handleUpdateCalibrationOverride = useCallback(
+    (componentId: string, patch: ComponentCalibrationOverride) => {
+      setCalibrationOverridesByNotebook((prev) => {
+        const nbOverrides = prev[baseNotebook.id] ?? {};
+        const nextCompOverride: ComponentCalibrationOverride = {
+          ...(nbOverrides[componentId] ?? {}),
+          ...patch,
+        };
+        const nextNbOverrides: CalibrationOverridesMap = {
+          ...nbOverrides,
+          [componentId]: nextCompOverride,
+        };
+        saveCalibrationOverrides(baseNotebook.id, nextNbOverrides);
+        return {
+          ...prev,
+          [baseNotebook.id]: nextNbOverrides,
+        };
+      });
+    },
+    [baseNotebook.id]
+  );
+
+  const handleResetComponentCalibration = useCallback(
+    (componentId: string) => {
+      setCalibrationOverridesByNotebook((prev) => {
+        const nbOverrides = { ...(prev[baseNotebook.id] ?? {}) };
+        delete nbOverrides[componentId];
+        saveCalibrationOverrides(baseNotebook.id, nbOverrides);
+        return {
+          ...prev,
+          [baseNotebook.id]: nbOverrides,
+        };
+      });
+    },
+    [baseNotebook.id]
+  );
+
+  const handleResetNotebookCalibration = useCallback(() => {
+    resetCalibrationOverrides(baseNotebook.id);
+    setCalibrationOverridesByNotebook((prev) => {
+      const next = { ...prev };
+      delete next[baseNotebook.id];
+      return next;
+    });
+  }, [baseNotebook.id]);
+
+  const handleOpenCalibrationForComponent = useCallback(
+    (componentId: string) => {
+      setSelectedComponentId(componentId);
+      setSelectedTestPointId(null);
+      setMobileDrawer('none');
+      setCalibrationOpen(true);
+    },
+    []
+  );
+
   // Keyboard shortcuts (ignored when typing inside inputs/textareas/selects)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -232,6 +321,8 @@ export function WorkbenchApp() {
       if (e.key === 'Escape') {
         if (toolsModalOpen) {
           setToolsModalOpen(false);
+        } else if (calibrationOpen) {
+          setCalibrationOpen(false);
         } else if (mobileDrawer !== 'none') {
           setMobileDrawer('none');
         } else {
@@ -269,7 +360,7 @@ export function WorkbenchApp() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toolsModalOpen, mobileDrawer, handleClearSelection]);
+  }, [toolsModalOpen, calibrationOpen, mobileDrawer, handleClearSelection]);
 
   const selectedComponent = useMemo(
     () =>
@@ -308,6 +399,9 @@ export function WorkbenchApp() {
         activeNotebook={activeNotebook}
         onSelectNotebook={handleSelectNotebook}
         onOpenBenchTools={() => handleOpenBenchTools('multimeter')}
+        calibrationOpen={calibrationOpen}
+        onToggleCalibration={() => setCalibrationOpen((o) => !o)}
+        calibrationCount={activeCalibrationCount}
       />
 
       {/* Main Workbench Area */}
@@ -439,6 +533,7 @@ export function WorkbenchApp() {
             onOpenBenchTools={handleOpenBenchTools}
             removedComponentIds={removedComponentIds}
             onToggleRemoveComponent={handleToggleRemoveComponent}
+            onCalibrateComponent={handleOpenCalibrationForComponent}
           />
         </div>
 
@@ -484,6 +579,7 @@ export function WorkbenchApp() {
               onOpenBenchTools={handleOpenBenchTools}
               removedComponentIds={removedComponentIds}
               onToggleRemoveComponent={handleToggleRemoveComponent}
+              onCalibrateComponent={handleOpenCalibrationForComponent}
               onCloseMobile={() => setMobileDrawer('none')}
             />
           </div>
@@ -591,6 +687,23 @@ export function WorkbenchApp() {
         activeTab={toolsModalTab}
         onTabChange={setToolsModalTab}
         onFocusTestPoint={handleFocusTestPoint}
+      />
+
+      <CalibrationDrawer
+        open={calibrationOpen}
+        onClose={() => setCalibrationOpen(false)}
+        baseNotebook={baseNotebook}
+        calibratedNotebook={activeNotebook}
+        selectedComponentId={selectedComponentId}
+        onSelectComponent={(id) => {
+          setSelectedComponentId(id);
+          setSelectedTestPointId(null);
+        }}
+        overrides={activeOverrides}
+        allOverridesByNotebook={calibrationOverridesByNotebook}
+        onUpdateOverride={handleUpdateCalibrationOverride}
+        onResetComponent={handleResetComponentCalibration}
+        onResetNotebook={handleResetNotebookCalibration}
       />
     </div>
   );

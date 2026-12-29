@@ -14,6 +14,7 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { NotebookModel } from '@/types/notebook';
 
@@ -22,6 +23,9 @@ interface TopHeaderProps {
   activeNotebook: NotebookModel;
   onSelectNotebook: (id: string) => void;
   onOpenBenchTools: () => void;
+  calibrationOpen: boolean;
+  onToggleCalibration: () => void;
+  calibrationCount: number;
 }
 
 export function TopHeader({
@@ -29,6 +33,9 @@ export function TopHeader({
   activeNotebook,
   onSelectNotebook,
   onOpenBenchTools,
+  calibrationOpen,
+  onToggleCalibration,
+  calibrationCount,
 }: TopHeaderProps) {
   const [showHistoryPopover, setShowHistoryPopover] = useState(false);
   const [showMobileSpecs, setShowMobileSpecs] = useState(false);
@@ -149,6 +156,25 @@ export function TopHeader({
             {criticalCount > 0 && (
               <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
                 {criticalCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCalibration}
+            className={`relative flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors lg:min-h-0 ${
+              calibrationOpen
+                ? 'border-amber-500/70 bg-amber-500/20 text-amber-100'
+                : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-amber-500/40 hover:text-amber-200'
+            }`}
+            title="Modo Calibração 3D (ajuste de posição e tamanho em cm)"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Calibrar</span>
+            {calibrationCount > 0 && (
+              <span className="rounded bg-amber-500 px-1 py-px font-mono text-[9px] font-bold text-slate-950">
+                {calibrationCount}
               </span>
             )}
           </button>

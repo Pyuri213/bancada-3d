@@ -1,12 +1,15 @@
 import rawData from '../../data/notebooks-data.json';
 import type {
+  CalibrationOverridesMap,
   CoordinateSystem,
+  DimensionSource,
   ExplodePreset,
   LayerIndex,
   NotebookComponent,
   NotebookModel,
   NotebooksDataset,
   RiskLevel,
+  ShapeType,
   SubsystemKey,
   SubsystemsMap,
   TestPoint,
@@ -36,6 +39,34 @@ export const EXPLODE_PRESET_VALUES: Record<ExplodePreset, number> = {
 };
 
 export const EXPLODE_STEP_CM = 4.5;
+
+const DIMENSION_SOURCE_LABELS: Record<DimensionSource, string> = {
+  standard: 'Padrão Real',
+  estimated_from_chassis: 'Estimado pelo Chassi',
+  verified_listing: 'Anúncio Verificado',
+};
+
+const SHAPE_TYPE_LABELS: Record<ShapeType, string> = {
+  chassis: 'Chassi / Tampa',
+  motherboard: 'Placa-Mãe (PCB)',
+  fan: 'Ventoinha / Cooler',
+  heatpipe: 'Dissipador / Heatpipe',
+  ram: 'Memória SO-DIMM',
+  ssd_25: 'SSD / HD 2.5" SATA',
+  ssd_m2: 'SSD M.2 2280 NVMe',
+  battery: 'Bateria',
+  keyboard: 'Teclado',
+  flat_cable: 'Cabo Flat / ZIF',
+  dc_jack: 'DC Jack',
+  usbc_port: 'Portas USB-C / TB3',
+  hinge: 'Dobradiça',
+  display: 'Tela / Painel',
+  power_board: 'Placa Power Auxiliar',
+  odd_drive: 'Drive DVD / Caddy',
+  touchpad: 'Touchpad',
+  palmrest: 'Palmrest',
+  other: 'Componente',
+};
 
 export function getNotebookById(id: string): NotebookModel | undefined {
   return notebooks.find((nb) => nb.id === id);
@@ -79,6 +110,16 @@ export function getRiskColor(risk: RiskLevel): string {
   }
 }
 
+export function getDimensionSourceLabel(source?: DimensionSource): string {
+  if (!source) return 'Estimado pelo Chassi';
+  return DIMENSION_SOURCE_LABELS[source] ?? source;
+}
+
+export function getShapeTypeLabel(shape?: ShapeType): string {
+  if (!shape) return 'Componente';
+  return SHAPE_TYPE_LABELS[shape] ?? shape;
+}
+
 export function getComponentsByLayer(
   notebook: NotebookModel,
   layer: LayerIndex
@@ -99,4 +140,42 @@ export function computeExplodedY(
   explodeFactor: number
 ): number {
   return baseY + layer * explodeFactor * EXPLODE_STEP_CM;
+}
+
+export function applyCalibrationOverrides(
+  notebook: NotebookModel,
+  overrides: CalibrationOverridesMap
+): NotebookModel {
+  if (!overrides || Object.keys(overrides).length === 0) {
+    return notebook;
+  }
+
+  return {
+    ...notebook,
+    components: notebook.components.map((component) => {
+      const override = overrides[component.id];
+      if (!override) return component;
+      return {
+        ...component,
+        position: override.position ?? component.position,
+        size: override.size ?? component.size,
+        dimensionSource: override.dimensionSource ?? component.dimensionSource,
+        sourceNote:
+          override.sourceNote !== undefined
+            ? override.sourceNote
+            : component.sourceNote,
+      };
+    }),
+  };
+}
+
+export function buildExportableDataset(
+  allOverrides: Record<string, CalibrationOverridesMap>
+): NotebooksDataset {
+  return {
+    ...notebooksData,
+    notebooks: notebooksData.notebooks.map((nb) =>
+      applyCalibrationOverrides(nb, allOverrides[nb.id] ?? {})
+    ),
+  };
 }

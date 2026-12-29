@@ -1,4 +1,5 @@
 import type {
+  CalibrationOverridesMap,
   ChecklistProgressMap,
   MeasurementNoteEntry,
   MeasurementNotesMap,
@@ -161,6 +162,34 @@ export function resetRemovedComponents(notebookId: string): void {
   if (!isBrowser()) return;
   try {
     window.localStorage.removeItem(getRemovedComponentsKey(notebookId));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function getCalibrationKey(notebookId: string): string {
+  return `${STORAGE_PREFIX}:calibration:${notebookId}`;
+}
+
+export function loadCalibrationOverrides(
+  notebookId: string
+): CalibrationOverridesMap {
+  const data = safeReadJson<unknown>(getCalibrationKey(notebookId), {});
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  return data as CalibrationOverridesMap;
+}
+
+export function saveCalibrationOverrides(
+  notebookId: string,
+  overrides: CalibrationOverridesMap
+): void {
+  safeWriteJson(getCalibrationKey(notebookId), overrides);
+}
+
+export function resetCalibrationOverrides(notebookId: string): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(getCalibrationKey(notebookId));
   } catch {
     // Ignore storage errors
   }

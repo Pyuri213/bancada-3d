@@ -110,7 +110,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "Mapeie o tamanho de cada parafuso ao remover para não furar o palmrest na montagem."
+          "notes": "Mapeie o tamanho de cada parafuso ao remover para não furar o palmrest na montagem.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Chassi base 15.6\" (38.0 x 25.1 cm) conforme spec Asus X550L."
         },
         {
           "id": "x550l-service-cover",
@@ -132,7 +135,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "2 parafusos dão acesso direto ao slot de RAM livre e à baia SATA."
+          "notes": "2 parafusos dão acesso direto ao slot de RAM livre e à baia SATA.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Tampa de acesso rápido inferior (RAM + baia SATA)."
         },
         {
           "id": "x550l-battery",
@@ -154,7 +160,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Sempre remova antes de iniciar qualquer abertura ou medição de continuidade."
+          "notes": "Sempre remova antes de iniciar qualquer abertura ou medição de continuidade.",
+          "shapeType": "battery",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Bateria externa A41-X550A (14.8V 4 células) — referência de mercado."
         },
         {
           "id": "x550l-ram-slot",
@@ -168,7 +177,7 @@
           ],
           "size": [
             6.76,
-            0.2,
+            0.3,
             3
           ],
           "partNumbers": [
@@ -176,7 +185,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "Aceita 1 pente de até 8 GB DDR3L 1.35V, somando 12 GB com os 4 GB soldados."
+          "notes": "Aceita 1 pente de até 8 GB DDR3L 1.35V, somando 12 GB com os 4 GB soldados.",
+          "shapeType": "ram",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão JEDEC SO-DIMM DDR3L (67.6 x 30.0 mm)."
         },
         {
           "id": "x550l-sata",
@@ -198,7 +210,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Principal upgrade de velocidade para o X550L."
+          "notes": "Principal upgrade de velocidade para o X550L.",
+          "shapeType": "ssd_25",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão industrial SSD/HD 2.5\" SATA (100.0 x 7.0 x 70.0 mm)."
         },
         {
           "id": "x550l-odd",
@@ -220,7 +235,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Pode ser substituído por Caddy 9.5 mm para segundo HD/SSD."
+          "notes": "Pode ser substituído por Caddy 9.5 mm para segundo HD/SSD.",
+          "shapeType": "odd_drive",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão Slim SATA ODD / Caddy 9.5 mm (128.0 x 9.5 x 127.0 mm)."
         },
         {
           "id": "x550l-mobo",
@@ -242,7 +260,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "Contém CPU e 4 GB de RAM soldados. Limpeza do cooler exige remover a placa."
+          "notes": "Contém CPU e 4 GB de RAM soldados. Limpeza do cooler exige remover a placa.",
+          "shapeType": "motherboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa-mãe X550LA/X550LD estimada pelo interior do chassi."
         },
         {
           "id": "x550l-cooling",
@@ -264,7 +285,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": false,
-          "notes": "Acúmulo de poeira no radiador causa desligamento súbito."
+          "notes": "Acúmulo de poeira no radiador causa desligamento súbito.",
+          "shapeType": "fan",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Conjunto cooler blower + dissipador/heatpipe lateral esquerdo."
         },
         {
           "id": "x550l-dcjack",
@@ -286,7 +310,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "Soldado na placa-mãe. Propenso a solda fria ou pino central trincado."
+          "notes": "Soldado na placa-mãe. Propenso a solda fria ou pino central trincado.",
+          "shapeType": "dc_jack",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "DC Jack barril soldado diretamente na placa-mãe."
         },
         {
           "id": "x550l-power-board",
@@ -308,7 +335,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "Ponto frequente de oxidação. Limpar com álcool isopropílico e testar microswitch."
+          "notes": "Ponto frequente de oxidação. Limpar com álcool isopropílico e testar microswitch.",
+          "shapeType": "power_board",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa auxiliar do botão Power sob o palmrest."
         },
         {
           "id": "x550l-power-flat",
@@ -330,7 +360,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "CRÍTICO: conferir se as vias são no mesmo lado ou invertidas antes de ligar a placa."
+          "notes": "CRÍTICO: conferir se as vias são no mesmo lado ou invertidas antes de ligar a placa.",
+          "shapeType": "flat_cable",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Cabo flat 6 vias passo 0.5 mm (15-20 cm) do botão Power."
         },
         {
           "id": "x550l-palmrest",
@@ -352,7 +385,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "Levantar devagar (máx. 30°) para não rasgar flats curtos de teclado, touchpad e power."
+          "notes": "Levantar devagar (máx. 30°) para não rasgar flats curtos de teclado, touchpad e power.",
+          "shapeType": "palmrest",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Palmrest superior com teclado ABNT2 rebitado."
         },
         {
           "id": "x550l-hinges",
@@ -374,7 +410,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "CRÍTICO: endurecem com o tempo e arrancam buchas de latão da base."
+          "notes": "CRÍTICO: endurecem com o tempo e arrancam buchas de latão da base.",
+          "shapeType": "hinge",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Par de dobradiças metálicas da tela 15.6\"."
         },
         {
           "id": "x550l-lcd-flat",
@@ -397,7 +436,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "OBRIGATÓRIO conferir fisicamente se a tela usa 30 pinos eDP ou 40 pinos LVDS."
+          "notes": "OBRIGATÓRIO conferir fisicamente se a tela usa 30 pinos eDP ou 40 pinos LVDS.",
+          "shapeType": "flat_cable",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Cabo flat LCD 30 pinos eDP ou 40 pinos LVDS (1422-01M6000)."
         },
         {
           "id": "x550l-display",
@@ -419,7 +461,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "Teste vídeo externo via HDMI antes de condenar a tela ou o cabo flat."
+          "notes": "Teste vídeo externo via HDMI antes de condenar a tela ou o cabo flat.",
+          "shapeType": "display",
+          "dimensionSource": "standard",
+          "sourceNote": "Painel 15.6\" Slim widescreen (16:9)."
         }
       ],
       "testPoints": [
@@ -522,6 +567,43 @@
             "Se não der vídeo externo: testar sem o pente de RAM extra (limpar contatos) e verificar aquecimento da CPU."
           ]
         }
+      ],
+      "videoReferences": [
+        {
+          "title": "Asus X550L Full Disassembly & Motherboard",
+          "channel": "Nakshatra computers",
+          "duration": "27m39s",
+          "url": "https://www.youtube.com/watch?v=EVtZbftRUgY",
+          "focus": "Desmontagem completa e inspeção da placa-mãe"
+        },
+        {
+          "title": "Asus X550L Disassembly Guide",
+          "channel": "How-FixIT",
+          "duration": "16m05s",
+          "url": "https://www.youtube.com/watch?v=egShvXUeI04",
+          "focus": "Remoção do palmrest, cooler e flats curtos"
+        },
+        {
+          "title": "Asus X550L Repair & Teardown",
+          "channel": "Danelu Repairs",
+          "duration": "10m10s",
+          "url": "https://www.youtube.com/watch?v=A37A9YXqV-w",
+          "focus": "Acesso ao cooler, placa lógica e flat Power"
+        },
+        {
+          "title": "Asus X550L Quick Disassembly",
+          "channel": "Giedrius Varnas",
+          "duration": "7m42s",
+          "url": "https://www.youtube.com/watch?v=GIpWVPhJ8KQ",
+          "focus": "Abertura rápida de base, RAM, HD e dobradiças"
+        },
+        {
+          "title": "Asus X550L Internal Overview",
+          "channel": "AIIIA",
+          "duration": "4m33s",
+          "url": "https://www.youtube.com/watch?v=jxz8e2g0FdY",
+          "focus": "Visão objetiva dos subsistemas internos"
+        }
       ]
     },
     {
@@ -585,7 +667,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "Lembre-se dos parafusos finos dentro do compartimento do DVD."
+          "notes": "Lembre-se dos parafusos finos dentro do compartimento do DVD.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Base inferior 15.6\" (38.0 x 26.0 cm) série Inspiron 5000."
         },
         {
           "id": "d5558-service-cover",
@@ -607,7 +692,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "Acesso rápido aos 2 slots DDR3L e ao SSD/HD."
+          "notes": "Acesso rápido aos 2 slots DDR3L e ao SSD/HD.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Tampa de serviço para 2 slots DDR3L e baia SATA."
         },
         {
           "id": "d5558-battery",
@@ -629,7 +717,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Compatível com Inspiron 3551, 3558, 5558 e 5559."
+          "notes": "Compatível com Inspiron 3551, 3558, 5558 e 5559.",
+          "shapeType": "battery",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Bateria externa M5Y1K (14.8V 4 células) compatível 3558/5558/5559."
         },
         {
           "id": "d5558-ram",
@@ -643,15 +734,18 @@
           ],
           "size": [
             6.76,
-            0.4,
-            6.2
+            0.45,
+            3
           ],
           "partNumbers": [
             "PC3L-12800S DDR3L 1.35V (até 2x 8 GB)"
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "ATENÇÃO: usar apenas DDR3L (1.35V). DDR3 1.5V gera 2 ou 4 bipes."
+          "notes": "ATENÇÃO: usar apenas DDR3L (1.35V). DDR3 1.5V gera 2 ou 4 bipes.",
+          "shapeType": "ram",
+          "dimensionSource": "standard",
+          "sourceNote": "2x slots empilhados padrão JEDEC SO-DIMM DDR3L (67.6 x 30.0 mm)."
         },
         {
           "id": "d5558-sata",
@@ -673,7 +767,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Não possui slot M.2; SSD SATA é obrigatório para bom desempenho."
+          "notes": "Não possui slot M.2; SSD SATA é obrigatório para bom desempenho.",
+          "shapeType": "ssd_25",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão industrial SSD/HD 2.5\" SATA (100.0 x 7.0 x 70.0 mm)."
         },
         {
           "id": "d5558-odd",
@@ -695,7 +792,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "CRÍTICO: há parafusos finos escondidos sob o drive de DVD que prendem o palmrest."
+          "notes": "CRÍTICO: há parafusos finos escondidos sob o drive de DVD que prendem o palmrest.",
+          "shapeType": "odd_drive",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão Slim SATA ODD / Caddy 9.5 mm (128.0 x 9.5 x 127.0 mm)."
         },
         {
           "id": "d5558-mobo",
@@ -717,7 +817,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "CPU Broadwell soldada."
+          "notes": "CPU Broadwell soldada.",
+          "shapeType": "motherboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa-mãe AAL10 LA-B843P estimada pelo chassi."
         },
         {
           "id": "d5558-cooling",
@@ -739,7 +842,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": false,
-          "notes": "Requer remoção do palmrest para limpeza completa."
+          "notes": "Requer remoção do palmrest para limpeza completa.",
+          "shapeType": "fan",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Cooler radial + heatpipe lateral esquerdo."
         },
         {
           "id": "d5558-dcjack",
@@ -763,7 +869,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "Cabo de ~12 cm com plug na placa-mãe. Troca simples sem necessidade de solda."
+          "notes": "Cabo de ~12 cm com plug na placa-mãe. Troca simples sem necessidade de solda.",
+          "shapeType": "dc_jack",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Cabo DC Jack removível KD4T9 / DC30100UD00 (~12 cm)."
         },
         {
           "id": "d5558-power-board",
@@ -785,7 +894,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "Compatível com Inspiron 5458, 5558, 5559, 5566 e Vostro 3558. Cabo flat geralmente acompanha a placa."
+          "notes": "Compatível com Inspiron 5458, 5558, 5559, 5566 e Vostro 3558. Cabo flat geralmente acompanha a placa.",
+          "shapeType": "power_board",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Placa auxiliar botão Power LS-B844P com flat."
         },
         {
           "id": "d5558-palmrest",
@@ -807,7 +919,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "CRÍTICO: só destrave após retirar todos os parafusos sob o teclado e sob o DVD."
+          "notes": "CRÍTICO: só destrave após retirar todos os parafusos sob o teclado e sob o DVD.",
+          "shapeType": "palmrest",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Palmrest superior com parafusos ocultos sob teclado e DVD."
         },
         {
           "id": "d5558-keyboard",
@@ -829,7 +944,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Sai por cima destravando 5 travinhas na borda superior."
+          "notes": "Sai por cima destravando 5 travinhas na borda superior.",
+          "shapeType": "keyboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Teclado ABNT2 15.6\" com teclado numérico (5 travas superiores)."
         },
         {
           "id": "d5558-lcd-flat",
@@ -852,7 +970,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "Conferir se a versão da máquina é Touch ou Non-Touch."
+          "notes": "Conferir se a versão da máquina é Touch ou Non-Touch.",
+          "shapeType": "flat_cable",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Cabo flat LCD 3558/5558 (conferir Touch vs Non-Touch)."
         },
         {
           "id": "d5558-display",
@@ -874,7 +995,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "8 bipes ao ligar indicam falha de tela ou flat LCD."
+          "notes": "8 bipes ao ligar indicam falha de tela ou flat LCD.",
+          "shapeType": "display",
+          "dimensionSource": "standard",
+          "sourceNote": "Painel 15.6\" HD/FHD série Inspiron 5558."
         }
       ],
       "testPoints": [
@@ -976,6 +1100,43 @@
             "8 bipes: testar HDMI externo e revisar cabo flat LCD."
           ]
         }
+      ],
+      "videoReferences": [
+        {
+          "title": "Dell Inspiron 15 5558 Full Disassembly",
+          "channel": "Laptop repair",
+          "duration": "16m22s",
+          "url": "https://www.youtube.com/watch?v=XQmituIE2cA",
+          "focus": "Parafusos ocultos sob teclado e drive de DVD"
+        },
+        {
+          "title": "Dell Inspiron 5558 Teardown & DC Jack",
+          "channel": "Kalika Laptop Repair Centre",
+          "duration": "15m55s",
+          "url": "https://www.youtube.com/watch?v=tb7xf7ScOm4",
+          "focus": "Placa AAL10 LA-B843P, cabo KD4T9 e cooler"
+        },
+        {
+          "title": "Dell 5558 Disassembly & Power Board",
+          "channel": "regazzz",
+          "duration": "11m55s",
+          "url": "https://www.youtube.com/watch?v=KQKAZmVKjvk",
+          "focus": "Remoção do palmrest e placa Power LS-B844P"
+        },
+        {
+          "title": "Dell Inspiron 5558 RAM / Battery / Keyboard",
+          "channel": "Notebooks Help",
+          "duration": "8m20s",
+          "url": "https://www.youtube.com/watch?v=ZCu1Z3UkLLA",
+          "focus": "Tampa de serviço, DDR3L, bateria M5Y1K e teclado"
+        },
+        {
+          "title": "Dell Inspiron 15 5558 Quick Teardown",
+          "channel": "FIXstudio",
+          "duration": "4m48s",
+          "url": "https://www.youtube.com/watch?v=twqqDAWma10",
+          "focus": "Guia rápido de abertura e acesso interno"
+        }
       ]
     },
     {
@@ -1039,7 +1200,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "Chassi robusto com excelente acesso inferior."
+          "notes": "Chassi robusto com excelente acesso inferior.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Chassi robusto 14.0\" (34.0 x 23.2 x 3.4 cm)."
         },
         {
           "id": "g450-service-cover",
@@ -1061,7 +1225,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": false,
-          "notes": "Dá acesso imediato a CPU, dissipador, cooler, RAM e SSD."
+          "notes": "Dá acesso imediato a CPU, dissipador, cooler, RAM e SSD.",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Tampa inferior ampla expondo CPU, cooler, RAM e SSD."
         },
         {
           "id": "g450-battery",
@@ -1083,7 +1250,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Removível por travas externas."
+          "notes": "Removível por travas externas.",
+          "shapeType": "battery",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Bateria externa 11.1V 6 células (G430/G450/B460)."
         },
         {
           "id": "g450-ram",
@@ -1097,15 +1267,18 @@
           ],
           "size": [
             6.76,
-            0.4,
-            6.2
+            0.45,
+            3
           ],
           "partNumbers": [
             "DDR3 1066MHz 1.5V (2x 4 GB)"
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Unidade do usuário já opera no limite prático de 8 GB DDR3."
+          "notes": "Unidade do usuário já opera no limite prático de 8 GB DDR3.",
+          "shapeType": "ram",
+          "dimensionSource": "standard",
+          "sourceNote": "2x slots empilhados padrão JEDEC SO-DIMM DDR3 (67.6 x 30.0 mm)."
         },
         {
           "id": "g450-ssd",
@@ -1127,7 +1300,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Opera limitado a ~280 MB/s pelo barramento SATA II (normal)."
+          "notes": "Opera limitado a ~280 MB/s pelo barramento SATA II (normal).",
+          "shapeType": "ssd_25",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão industrial SSD 2.5\" SATA (100.0 x 7.0 x 70.0 mm)."
         },
         {
           "id": "g450-mobo",
@@ -1149,7 +1325,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": false,
-          "notes": "Verifique se o chipset é GM45 ou GL40 antes de trocar o processador."
+          "notes": "Verifique se o chipset é GM45 ou GL40 antes de trocar o processador.",
+          "shapeType": "motherboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa Compal KIWA5 LA-5081P estimada pelo chassi."
         },
         {
           "id": "g450-cpu",
@@ -1171,7 +1350,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "Gire a trava do soquete suavemente e alinhe o triângulo dourado sem forçar pinos."
+          "notes": "Gire a trava do soquete suavemente e alinhe o triângulo dourado sem forçar pinos.",
+          "shapeType": "other",
+          "dimensionSource": "standard",
+          "sourceNote": "Processador Intel Socket P (PGA478) 35 x 35 mm."
         },
         {
           "id": "g450-chipset",
@@ -1193,7 +1375,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "CRÍTICO: não substitua o thermal pad grosso por pasta térmica comum."
+          "notes": "CRÍTICO: não substitua o thermal pad grosso por pasta térmica comum.",
+          "shapeType": "heatpipe",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Chipset GM45/GL40 sob placa metálica com thermal pad grosso (1.0-1.5 mm)."
         },
         {
           "id": "g450-cooling",
@@ -1215,7 +1400,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "Acesso super rápido pela tampa traseira."
+          "notes": "Acesso super rápido pela tampa traseira.",
+          "shapeType": "fan",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Cooler radial + dissipador de cobre lateral esquerdo."
         },
         {
           "id": "g450-power-panel",
@@ -1237,7 +1425,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": true,
-          "notes": "Controla botão Power, volume e atalhos acima do teclado."
+          "notes": "Controla botão Power, volume e atalhos acima do teclado.",
+          "shapeType": "power_board",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa superior Power/Volume LS-5081P com cabo flat."
         },
         {
           "id": "g450-top-bezel",
@@ -1259,7 +1450,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "Plástico ressecado pela idade — destrave devagar com espátula plástica."
+          "notes": "Plástico ressecado pela idade — destrave devagar com espátula plástica.",
+          "shapeType": "palmrest",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Moldura plástica superior acima do teclado (travas ressecadas)."
         },
         {
           "id": "g450-keyboard",
@@ -1281,7 +1475,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Não é rebitado; troca direta após retirar a moldura superior."
+          "notes": "Não é rebitado; troca direta após retirar a moldura superior.",
+          "shapeType": "keyboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Teclado compacto 14.0\" ABNT2 sem numérico (G430/G450/G530)."
         },
         {
           "id": "g450-display",
@@ -1303,7 +1500,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "Dobradiças robustas para a categoria."
+          "notes": "Dobradiças robustas para a categoria.",
+          "shapeType": "display",
+          "dimensionSource": "standard",
+          "sourceNote": "Painel 14.0\" HD LED (1366x768)."
         }
       ],
       "testPoints": [
@@ -1384,6 +1584,43 @@
             "Trocar pasta térmica da CPU e preservar/substituir thermal pad do chipset."
           ]
         }
+      ],
+      "videoReferences": [
+        {
+          "title": "Lenovo G450 Full Disassembly (LA-5081P)",
+          "channel": "Techerer",
+          "duration": "39m01s",
+          "url": "https://www.youtube.com/watch?v=y4KnP59V_bo",
+          "focus": "Desmontagem completa da placa KIWA5 LA-5081P"
+        },
+        {
+          "title": "Lenovo G450 Bottom Cover, CPU & Cooler",
+          "channel": "Md Edon Islam",
+          "duration": "20m18s",
+          "url": "https://www.youtube.com/watch?v=GuG13hoAS1M",
+          "focus": "Tampa ampla inferior, Socket P e limpeza térmica"
+        },
+        {
+          "title": "Lenovo G450 Upgrade & Maintenance",
+          "channel": "Xeth Gaming",
+          "duration": "10m21s",
+          "url": "https://www.youtube.com/watch?v=le0Bco-3pcQ",
+          "focus": "Acesso rápido a RAM, SSD e dissipador"
+        },
+        {
+          "title": "Lenovo G450 Keyboard & Top Bezel",
+          "channel": "GOODLUCKTECH",
+          "duration": "8m12s",
+          "url": "https://www.youtube.com/watch?v=lOxR855VGZY",
+          "focus": "Moldura superior, placa LS-5081P e teclado"
+        },
+        {
+          "title": "Lenovo G450 Quick Disassembly",
+          "channel": "Laptop Disassembly",
+          "duration": "6m02s",
+          "url": "https://www.youtube.com/watch?v=B4mf5CFJlOs",
+          "focus": "Sequência rápida de desmontagem do chassi"
+        }
       ]
     },
     {
@@ -1448,7 +1685,10 @@
           ],
           "riskLevel": "high",
           "upgradeable": false,
-          "notes": "CRÍTICO: usar chave Torx T5 exata (checar parafusos sob tiras de borracha)."
+          "notes": "CRÍTICO: usar chave Torx T5 exata (checar parafusos sob tiras de borracha).",
+          "shapeType": "chassis",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Tampa inferior alumínio CNC (parafusos Torx T5)."
         },
         {
           "id": "hp1030-battery",
@@ -1470,7 +1710,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": true,
-          "notes": "PRIMEIRO componente a desconectar após abrir a tampa. Se estufar, empurra o touchpad."
+          "notes": "PRIMEIRO componente a desconectar após abrir a tampa. Se estufar, empurra o touchpad.",
+          "shapeType": "battery",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Bateria interna fina plana BM04XL (4 células Li-Po)."
         },
         {
           "id": "hp1030-nvme",
@@ -1492,7 +1735,10 @@
           ],
           "riskLevel": "low",
           "upgradeable": true,
-          "notes": "Único componente principal de performance com upgrade modular."
+          "notes": "Único componente principal de performance com upgrade modular.",
+          "shapeType": "ssd_m2",
+          "dimensionSource": "standard",
+          "sourceNote": "Padrão industrial M.2 2280 NVMe (80.0 x 2.5 x 22.0 mm)."
         },
         {
           "id": "hp1030-mobo",
@@ -1514,7 +1760,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "Linhas always-on sempre energizadas se a bateria estiver plugada."
+          "notes": "Linhas always-on sempre energizadas se a bateria estiver plugada.",
+          "shapeType": "motherboard",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Placa-mãe ultrafina sem slots SO-DIMM."
         },
         {
           "id": "hp1030-cpu-ram",
@@ -1536,7 +1785,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "Não possui slots de RAM. Upgrade de memória é impossível."
+          "notes": "Não possui slots de RAM. Upgrade de memória é impossível.",
+          "shapeType": "other",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Pacote BGA i5-8350U + 16 GB LPDDR3 soldados na placa."
         },
         {
           "id": "hp1030-fans",
@@ -1558,7 +1810,10 @@
           ],
           "riskLevel": "medium",
           "upgradeable": true,
-          "notes": "Segure as pás ao limpar com ar/pincel. Use pasta térmica viscosa de boa condutividade."
+          "notes": "Segure as pás ao limpar com ar/pincel. Use pasta térmica viscosa de boa condutividade.",
+          "shapeType": "fan",
+          "dimensionSource": "estimated_from_chassis",
+          "sourceNote": "Conjunto dual micro-fans + heatpipe central."
         },
         {
           "id": "hp1030-usbc",
@@ -1580,7 +1835,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "Sempre testar as duas portas USB-C em caso de falha de carga ou 10 piscadas âmbar."
+          "notes": "Sempre testar as duas portas USB-C em caso de falha de carga ou 10 piscadas âmbar.",
+          "shapeType": "usbc_port",
+          "dimensionSource": "standard",
+          "sourceNote": "Duas portas USB-C Thunderbolt 3 Power Delivery 65W."
         },
         {
           "id": "hp1030-kb",
@@ -1603,7 +1861,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "Troca do teclado exige desmontagem completa da placa-mãe."
+          "notes": "Troca do teclado exige desmontagem completa da placa-mãe.",
+          "shapeType": "keyboard",
+          "dimensionSource": "verified_listing",
+          "sourceNote": "Conjunto chassi superior alumínio CNC + teclado compacto 13.3\" (918018-001)."
         },
         {
           "id": "hp1030-display",
@@ -1625,7 +1886,10 @@
           ],
           "riskLevel": "critical",
           "upgradeable": false,
-          "notes": "Vidro colado de alto custo. Sem suporte a VRR. Evite pressão nas bordas."
+          "notes": "Vidro colado de alto custo. Sem suporte a VRR. Evite pressão nas bordas.",
+          "shapeType": "display",
+          "dimensionSource": "standard",
+          "sourceNote": "Painel 13.3\" Full HD IPS Touchscreen Gorilla Glass colado 360°."
         }
       ],
       "testPoints": [
@@ -1706,6 +1970,43 @@
             "Limpar as duas microventoinhas segurando as pás.",
             "Trocar pasta térmica por composto de alta condutividade e boa viscosidade."
           ]
+        }
+      ],
+      "videoReferences": [
+        {
+          "title": "HP EliteBook x360 1030 G3 Service Guide",
+          "channel": "HP Support",
+          "duration": "28m37s",
+          "url": "https://www.youtube.com/watch?v=r3DYlbfGzMY",
+          "focus": "Guia oficial: tampa Torx T5 e módulos internos"
+        },
+        {
+          "title": "HP x360 1030 G3 Full Teardown",
+          "channel": "AuTech Repairs",
+          "duration": "17m30s",
+          "url": "https://www.youtube.com/watch?v=8PLJvDybdu0",
+          "focus": "Bateria BM04XL, placa-mãe e dual micro-fans"
+        },
+        {
+          "title": "HP x360 1030 G3 SSD & Fan Service",
+          "channel": "f1 Computer",
+          "duration": "8m54s",
+          "url": "https://www.youtube.com/watch?v=2oEXIbVD9Bo",
+          "focus": "Acesso ao SSD M.2 NVMe e desconexão segura da bateria"
+        },
+        {
+          "title": "HP EliteBook x360 1030 G3 Disassembly",
+          "channel": "regazzz",
+          "duration": "8m53s",
+          "url": "https://www.youtube.com/watch?v=krMkl2hjaXE",
+          "focus": "Inspeção interna e portas USB-C Thunderbolt 3"
+        },
+        {
+          "title": "HP x360 1030 G3 Repair Overview",
+          "channel": "It's Binh Repaired",
+          "duration": "8m14s",
+          "url": "https://www.youtube.com/watch?v=ByQGwhLW2zo",
+          "focus": "Cuidados com chassi CNC e tela touch colada"
         }
       ]
     }

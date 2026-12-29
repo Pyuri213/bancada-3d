@@ -15,6 +15,52 @@ export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 
 export type Vec3 = [number, number, number];
 
+export type DimensionSource =
+  | 'standard'
+  | 'estimated_from_chassis'
+  | 'verified_listing';
+
+export type ShapeType =
+  | 'chassis'
+  | 'motherboard'
+  | 'fan'
+  | 'heatpipe'
+  | 'ram'
+  | 'ssd_25'
+  | 'ssd_m2'
+  | 'battery'
+  | 'keyboard'
+  | 'flat_cable'
+  | 'dc_jack'
+  | 'usbc_port'
+  | 'hinge'
+  | 'display'
+  | 'power_board'
+  | 'odd_drive'
+  | 'touchpad'
+  | 'palmrest'
+  | 'other';
+
+export interface VideoReference {
+  title: string;
+  channel: string;
+  duration: string;
+  url: string;
+  focus: string;
+}
+
+export interface ComponentCalibrationOverride {
+  position?: Vec3;
+  size?: Vec3;
+  dimensionSource?: DimensionSource;
+  sourceNote?: string;
+}
+
+export type CalibrationOverridesMap = Record<
+  string,
+  ComponentCalibrationOverride
+>;
+
 export interface CoordinateSystem {
   units: string;
   axes: {
@@ -67,6 +113,9 @@ export interface NotebookComponent {
   riskLevel: RiskLevel;
   upgradeable: boolean;
   notes: string;
+  shapeType?: ShapeType;
+  dimensionSource?: DimensionSource;
+  sourceNote?: string;
 }
 
 export interface TestPoint {
@@ -106,6 +155,7 @@ export interface NotebookModel {
   testPoints: TestPoint[];
   disassemblyChecklist: DisassemblyStep[];
   diagnosticTrees: DiagnosticTree[];
+  videoReferences?: VideoReference[];
 }
 
 export interface NotebooksDataset {

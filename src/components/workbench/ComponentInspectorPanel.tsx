@@ -19,17 +19,25 @@ import {
   ArrowUpRight,
   CircleCheck,
   CircleX,
+  SlidersHorizontal,
+  PlayCircle,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import type {
+  DimensionSource,
   MeasurementNotesMap,
   NotebookComponent,
   NotebookModel,
   TestPoint,
 } from '@/types/notebook';
 import {
+  getDimensionSourceLabel,
   getLayerName,
   getRiskColor,
   getRiskLabel,
+  getShapeTypeLabel,
   getSubsystemColor,
   getSubsystemLabel,
   getTestPointsForComponent,
@@ -47,7 +55,20 @@ interface ComponentInspectorPanelProps {
   onOpenBenchTools: (tab?: 'multimeter' | 'power-supply' | 'usbc-pd' | 'bios') => void;
   removedComponentIds: string[];
   onToggleRemoveComponent: (componentId: string) => void;
+  onCalibrateComponent: (componentId: string) => void;
   onCloseMobile?: () => void;
+}
+
+function getDimensionSourceBadgeStyle(source?: DimensionSource): string {
+  switch (source) {
+    case 'verified_listing':
+      return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+    case 'standard':
+      return 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300';
+    case 'estimated_from_chassis':
+    default:
+      return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+  }
 }
 
 function getRepairStatus(comp: NotebookComponent): {
@@ -92,12 +113,14 @@ export function ComponentInspectorPanel({
   onOpenBenchTools,
   removedComponentIds,
   onToggleRemoveComponent,
+  onCalibrateComponent,
   onCloseMobile,
 }: ComponentInspectorPanelProps) {
   const [copiedPn, setCopiedPn] = useState<string | null>(null);
   const [draftNote, setDraftNote] = useState('');
   const [draftMeasuredValue, setDraftMeasuredValue] = useState('');
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [videosExpanded, setVideosExpanded] = useState(false);
 
   const activeTargetId = selectedTestPoint
     ? `tp:${selectedTestPoint.id}`
@@ -398,30 +421,41 @@ export function ComponentInspectorPanel({
             </div>
           )}
 
-          {/* Primary Remove / Reinstall Action Button */}
-          <button
-            type="button"
-            onClick={() => onToggleRemoveComponent(selectedComponent.id)}
-            className={`flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
-              isRemoved
-                ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white'
-                : 'border-rose-500/50 bg-rose-500/15 text-rose-200 hover:border-rose-400 hover:bg-rose-500/25 hover:text-white'
-            }`}
-          >
-            {isRemoved ? (
-              <>
-                <RotateCcw className="h-4 w-4" />
-                Reinstalar peça
-              </>
-            ) : (
-              <>
-                <PackageMinus className="h-4 w-4" />
-                Remover peça
-              </>
-            )}
-          </button>
+          {/* Primary Remove / Reinstall + Calibrate Actions */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleRemoveComponent(selectedComponent.id)}
+              className={`flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition-all ${
+                isRemoved
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25 hover:text-white'
+                  : 'border-rose-500/50 bg-rose-500/15 text-rose-200 hover:border-rose-400 hover:bg-rose-500/25 hover:text-white'
+              }`}
+            >
+              {isRemoved ? (
+                <>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reinstalar
+                </>
+              ) : (
+                <>
+                  <PackageMinus className="h-3.5 w-3.5" />
+                  Remover peça
+                </>
+              )}
+            </button>
 
-          {/* Repair / Upgrade Status & Dimensions */}
+            <button
+              type="button"
+              onClick={() => onCalibrateComponent(selectedComponent.id)}
+              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/45 bg-amber-500/12 px-2.5 py-2 text-xs font-bold text-amber-200 transition-all hover:border-amber-400 hover:bg-amber-500/25 hover:text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Calibrar peça
+            </button>
+          </div>
+
+          {/* Repair / Upgrade Status, Shape, Dimensions & Dimension Source */}
           <div className="grid grid-cols-1 gap-2">
             <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-2">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -434,14 +468,42 @@ export function ComponentInspectorPanel({
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Dimensões (L × A × P)
-              </span>
-              <span className="font-mono text-[11px] text-slate-200">
-                {selectedComponent.size[0]} × {selectedComponent.size[1]} ×{' '}
-                {selectedComponent.size[2]} cm
-              </span>
+            {selectedComponent.shapeType && (
+              <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Geometria 3D
+                </span>
+                <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
+                  {getShapeTypeLabel(selectedComponent.shapeType)}
+                </span>
+              </div>
+            )}
+
+            <div className="space-y-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Dimensões (L × A × P)
+                </span>
+                <span className="font-mono text-[11px] text-slate-200">
+                  {selectedComponent.size[0]} × {selectedComponent.size[1]} ×{' '}
+                  {selectedComponent.size[2]} cm
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <span className="text-[10px] text-slate-500">Origem</span>
+                <span
+                  className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold ${getDimensionSourceBadgeStyle(
+                    selectedComponent.dimensionSource
+                  )}`}
+                >
+                  {getDimensionSourceLabel(selectedComponent.dimensionSource)}
+                </span>
+              </div>
+              {selectedComponent.sourceNote && (
+                <p className="border-t border-slate-800/80 pt-1.5 text-[10px] leading-snug text-slate-400">
+                  {selectedComponent.sourceNote}
+                </p>
+              )}
             </div>
           </div>
 
@@ -703,6 +765,56 @@ export function ComponentInspectorPanel({
             ))}
           </ul>
         </div>
+
+        {/* Curated Teardown Video References */}
+        {notebook.videoReferences && notebook.videoReferences.length > 0 && (
+          <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/60">
+            <button
+              type="button"
+              onClick={() => setVideosExpanded((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-slate-900"
+            >
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                <PlayCircle className="h-3.5 w-3.5 text-cyan-400" />
+                Vídeos de Referência ({notebook.videoReferences.length})
+              </span>
+              {videosExpanded ? (
+                <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+              )}
+            </button>
+            {videosExpanded && (
+              <div className="space-y-1.5 border-t border-slate-800/80 p-2">
+                {notebook.videoReferences.map((video) => (
+                  <a
+                    key={video.url}
+                    href={video.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block rounded-md border border-slate-800/90 bg-slate-950/70 p-2 transition-colors hover:border-cyan-500/40 hover:bg-slate-900"
+                  >
+                    <div className="flex items-start justify-between gap-1.5">
+                      <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-slate-200 group-hover:text-cyan-200">
+                        {video.title}
+                      </p>
+                      <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-slate-500 group-hover:text-cyan-400" />
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-slate-400">
+                      {video.channel} •{' '}
+                      <span className="font-mono text-slate-300">
+                        {video.duration}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-slate-500">
+                      {video.focus}
+                    </p>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Quick Open Bench Tools */}
         <button
